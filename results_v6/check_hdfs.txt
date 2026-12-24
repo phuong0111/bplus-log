@@ -1,0 +1,35 @@
+== hdfs: 11175629 ban ghi trong log goc
+DUNG  tong so ban ghi   | 11175629 su kien khop
+DUNG  find [1990-01-01 00:00:00 .. 2030-01-01 00:00:00] block=blk_3520557540227964233   | 19 ban ghi; duyet block=blk_3520557540227964233
+DUNG  SQL: SELECT time, level, source, msg FROM t WHERE time BETWEEN '1990-01-01 00:00:00' AND '2030-01-01 00:00:00' AND block = 'blk_3520557540227964233'
+DUNG  find [1990-01-01 00:00:00 .. 2030-01-01 00:00:00] block=blk_8846*   | 558 ban ghi; bat dau tu block=blk_8846* (558 ung vien)
+DUNG  SQL: SELECT time, level, source, msg FROM t WHERE time BETWEEN '1990-01-01 00:00:00' AND '2030-01-01 00:00:00' AND block LIKE 'blk_8846%'
+DUNG  find [2008-11-10 00:00:00 .. 2008-11-10 11:59:59] block=blk_-11* word=terminating   | 1791 ban ghi; bat dau tu block=blk_-11* (14452 ung vien); kiem tra tren ban ghi: word=terminating
+DUNG  find [2008-11-09 21:00:00 .. 2008-11-09 21:29:59] ip=10.251.43.* level>=WARN   | 2 ban ghi; bat dau tu chi muc (nguon, muc, thoi gian) (20 ung vien); kiem tra tren ban ghi: ip=10.251.43.*
+DUNG  SQL: SELECT time, level, source, msg FROM t WHERE time BETWEEN '2008-11-09 21:00:00' AND '2008-11-09 21:29:59' AND ip LIKE '10.251.43.%' AND level >= 'WARN'
+DUNG  find [2008-11-10 08:00:00 .. 2008-11-10 08:09:59] source=FSNamesystem text=NameSystem.addStoredBlock: blockMap updated   | 43 ban ghi; bat dau tu chi muc (nguon, muc, thoi gian) (84 ung vien); kiem tra tren ban ghi: text=NameSystem.addStoredBlock: blockMap updated
+DUNG  find [1990-01-01 00:00:00 .. 2030-01-01 00:00:00] word=java.io.ioexception level>=WARN   | 9 ban ghi; bat dau tu word=java.io.ioexception (3432 ung vien); gop chi muc (nguon, muc, thoi gian)
+DUNG  count [2008-11-10 03:00:00 .. 2008-11-10 08:59:59] ip=10.250.* word=received   | 258; bat dau tu chi muc thoi gian (309508 ung vien); kiem tra tren ban ghi: ip=10.250.* word=received
+DUNG  count [1990-01-01 00:00:00 .. 2030-01-01 00:00:00] text=Got exception while serving   | 356207; bat dau tu word=serving (356207 ung vien); gop word=got; gop word=while; gop word=exception; kiem tra tren ban ghi: text=Got exception while serving
+DUNG  hist [2008-11-10 00:00:00 .. 2008-11-10 23:59:59] 60 level>=WARN word=exception   | 17 khung; bat dau tu word=exception (245683 ung vien); gop chi muc (nguon, muc, thoi gian)
+DUNG  hist [1990-01-01 00:00:00 .. 2030-01-01 00:00:00] 720 ip=10.251.43.21   | 4 khung; dem theo khung tren ip=10.251.43.21
+DUNG  top [1990-01-01 00:00:00 .. 2030-01-01 00:00:00] ip 10 level>=WARN   | 202 gia tri khac nhau; bat dau tu chi muc (nguon, muc, thoi gian) (362793 ung vien); doc truong ip cua 362793 ban ghi khop
+DUNG  SQL: SELECT ip, COUNT(*) FROM t WHERE time BETWEEN '1990-01-01 00:00:00' AND '2030-01-01 00:00:00' AND level >= 'WARN' GROUP BY ip ORDER BY COUNT(*) DESC LIMIT 10
+DUNG  top [2008-11-10 00:00:00 .. 2008-11-10 05:59:59] source 9 word=block   | 7 gia tri khac nhau; bat dau tu chi muc thoi gian (772478 ung vien); kiem tra tren ban ghi: word=block; doc truong source cua 716524 ban ghi khop
+DUNG  find [1990-01-01 00:00:00 .. 2030-01-01 00:00:00] block=*884620*   | 207 ban ghi; bat dau tu block=*884620* (207 ung vien)
+DUNG  SQL: SELECT time, level, source, msg FROM t WHERE time BETWEEN '1990-01-01 00:00:00' AND '2030-01-01 00:00:00' AND block LIKE '%884620%'
+DUNG  find [2008-11-10 08:00:00 .. 2008-11-10 08:29:59] ip=*251.43.2* level>=WARN   | 529 ban ghi; bat dau tu ip=*251.43.2* (1335 ung vien); gop chi muc (nguon, muc, thoi gian)
+DUNG  SQL: SELECT time, level, source, msg FROM t WHERE time BETWEEN '2008-11-10 08:00:00' AND '2008-11-10 08:29:59' AND ip LIKE '%251.43.2%' AND level >= 'WARN'
+DUNG  count [1990-01-01 00:00:00 .. 2030-01-01 00:00:00] word=*xcepti*   | 359929; bat dau tu word=*xcepti* (359929 ung vien)
+DUNG  SQL: SELECT COUNT(*) FROM t WHERE time BETWEEN '1990-01-01 00:00:00' AND '2030-01-01 00:00:00' AND msg LIKE '%xcepti%'
+DUNG  count [2008-11-10 03:00:00 .. 2008-11-10 08:59:59] text=*Receiving blo* ip=*.19.102*   | 15; bat dau tu ip=*.19.102* (39 ung vien); kiem tra tren ban ghi: text=*Receiving blo*
+DUNG  SQL: SELECT COUNT(*) FROM t WHERE time BETWEEN '2008-11-10 03:00:00' AND '2008-11-10 08:59:59' AND msg LIKE '%Receiving blo%' AND ip LIKE '%.19.102%'
+DUNG  count [1990-01-01 00:00:00 .. 2030-01-01 00:00:00] block=*99* level>=WARN   | 52846; bat dau tu chi muc (nguon, muc, thoi gian) (362793 ung vien); gop block=*99*
+DUNG  SQL: SELECT COUNT(*) FROM t WHERE time BETWEEN '1990-01-01 00:00:00' AND '2030-01-01 00:00:00' AND block LIKE '%99%' AND level >= 'WARN'
+DUNG  hist [2008-11-10 00:00:00 .. 2008-11-10 23:59:59] 60 text=*XCEPTION WHILE serv*   | 17 khung; bat dau tu word=*while* (244150 ung vien); gop word=*xception*; gop word=*serv*; kiem tra tren ban ghi: text=*XCEPTION WHILE serv*
+DUNG  SQL: SELECT HOUR(time), COUNT(*) FROM t WHERE time BETWEEN '2008-11-10 00:00:00' AND '2008-11-10 23:59:59' AND msg LIKE '%XCEPTION WHILE serv%' GROUP BY HOUR(time)
+DUNG  top [1990-01-01 00:00:00 .. 2030-01-01 00:00:00] ip 10 block=*1234*   | 202 gia tri khac nhau; bat dau tu block=*1234* (18366 ung vien); doc truong ip cua 18366 ban ghi khop
+DUNG  SQL: SELECT ip, COUNT(*) FROM t WHERE time BETWEEN '1990-01-01 00:00:00' AND '2030-01-01 00:00:00' AND block LIKE '%1234%' GROUP BY ip ORDER BY COUNT(*) DESC LIMIT 10
+DUNG  so ban ghi cua MOI gia tri truong block   | 575061 gia tri
+DUNG  so ban ghi cua MOI gia tri truong ip   | 203 gia tri
+== hdfs: TAT CA DEU DUNG

@@ -1,0 +1,45 @@
+## hdfs
+so_ban_ghi,11175629
+tu,2008-11-09 20:35:18
+den,2008-11-11 11:16:28
+khoang_ngay,1.61192
+so_giay_co_log,132373
+tb_ban_ghi_moi_giay_co_log,84.4253
+max_ban_ghi_cung_giay,5173
+ban_ghi_den_tre,0
+ty_le_den_tre_pct,0
+so_nguon,9
+muc_INFO_WARN_ERROR_CRITICAL,10812836/362793/0/0
+
+# xay_dung,ms,chieu_cao,so_la,lap_day_la_pct,tep_MB
+thoi_gian_chen_theo_thu_tu_tep,228.744,3,2068,50.4017,50.7734
+thoi_gian_bulk_load,263.33,3,1043,99.9336,46.6836
+khoa_ghep_bulk_load,312.644,3,3047,99.9685,54.0898
+validate,ok
+
+nguon_loc,DataNode$DataXceiver
+muc_hiem,WARN
+
+# dem_khoang,so_ban_ghi_tb,dem_tang_cuong_us,duyet_la_us
+1_gio,450343,0.54,2.354
+1_ngay,4795390,0.27,28.53
+7_ngay,5329394,0.25,28.2
+
+# liet_ke,so_khop_tb,cu_ban_ghi_doc,cu_trang,cu_ms,moi_ban_ghi_doc,moi_trang,moi_ms
+khong_loc_1_phut,21218.3,21218.3,25.155,0.6639,21218.3,134.515,1.5071
+muc_ge_WARN_moi_nguon_1_gio,6941.5,438627,458.34,13.7927,6941.5,93.6,0.88701
+muc_ge_WARN_moi_nguon_1_ngay,22472.1,3.62449e+06,3755.4,112.905,22472.1,142.4,3.1108
+nguon_DataNode$DataXceiver_ge_WARN_1_ngay,67756.1,4.1884e+06,4404.4,130.359,67756.1,162.2,5.3876
+chi_muc_WARN_7_ngay,48039.4,6.05862e+06,6289,186.459,48039.4,152.8,4.483
+
+# gom_nhom,so_o_khac_0,cu_ban_ghi_doc,cu_trang,cu_ms,moi_trang,moi_ms
+dem_theo_gio_toan_bo(hourly_agg),40,0,11942,73.773,240,0.187
+dem_ge_WARN_theo_ngay_x_nguon_x_muc,15,1.11756e+07,11942,356.426,205,0.131
+
+# phan_trang,us_kth,us_bo_qua_tuan_tu
+50_moi_nhat_truoc_t(desc_sort),0.658,
+trang_10,0.4,0.36
+trang_1000,1.09,32.4
+trang_10000,1.42,336.2
+
+# tep_chi_muc_MB,idx,46.6836,kidx,54.0898,dat,341.053

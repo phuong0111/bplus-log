@@ -1,0 +1,36 @@
+== bgl: 4747647 ban ghi trong log goc
+DUNG  tong so ban ghi   | 4747647 su kien khop
+DUNG  find [1990-01-01 00:00:00 .. 2030-01-01 00:00:00] node=R00-M1-ND*   | 2370 ban ghi; bat dau tu node=R00-M1-ND* (2370 ung vien)
+DUNG  SQL: SELECT time, level, source, msg FROM t WHERE time BETWEEN '1990-01-01 00:00:00' AND '2030-01-01 00:00:00' AND node LIKE 'R00-M1-ND%'
+DUNG  find [1990-01-01 00:00:00 .. 2030-01-01 00:00:00] label=KERNDTLB node=R30-M0*   | 152193 ban ghi; bat dau tu label=KERNDTLB (152734 ung vien); gop node=R30-M0*
+DUNG  SQL: SELECT time, level, source, msg FROM t WHERE time BETWEEN '1990-01-01 00:00:00' AND '2030-01-01 00:00:00' AND label = 'KERNDTLB' AND node LIKE 'R30-M0%'
+DUNG  find [2005-08-01 00:00:00 .. 2005-08-31 23:59:59] text=machine check interrupt level>=CRITICAL   | 57 ban ghi; bat dau tu word=machine (425 ung vien); gop word=check; gop chi muc (nguon, muc, thoi gian); kiem tra tren ban ghi: text=machine check interrupt
+DUNG  find [2005-06-10 00:00:00 .. 2005-06-20 23:59:59] source=APP level>=CRITICAL word=ciod word=socket   | 3819 ban ghi; bat dau tu word=socket (3819 ung vien); gop chi muc (nguon, muc, thoi gian); kiem tra tren ban ghi: word=ciod
+DUNG  count [2005-07-01 00:00:00 .. 2005-09-30 23:59:59] label=KERN*   | 48775; bat dau tu label=KERN* (48775 ung vien)
+DUNG  SQL: SELECT COUNT(*) FROM t WHERE time BETWEEN '2005-07-01 00:00:00' AND '2005-09-30 23:59:59' AND label LIKE 'KERN%'
+DUNG  count [1990-01-01 00:00:00 .. 2030-01-01 00:00:00] node=R00-M1* word=error   | 2419; bat dau tu node=R00-M1* (44239 ung vien); kiem tra tren ban ghi: word=error
+DUNG  hist [2005-06-01 00:00:00 .. 2005-07-31 23:59:59] 1440 label=APPREAD   | 5 khung; dem theo khung tren label=APPREAD
+DUNG  SQL: SELECT DAY(time), COUNT(*) FROM t WHERE time BETWEEN '2005-06-01 00:00:00' AND '2005-07-31 23:59:59' AND label = 'APPREAD' GROUP BY DAY(time)
+DUNG  hist [1990-01-01 00:00:00 .. 2030-01-01 00:00:00] 10080 word=parity level>=INFO   | 32 khung; dem theo khung tren word=parity
+DUNG  top [1990-01-01 00:00:00 .. 2030-01-01 00:00:00] label 10   | 41 gia tri khac nhau; dem tung gia tri cua truong label
+DUNG  SQL: SELECT label, COUNT(*) FROM t WHERE time BETWEEN '1990-01-01 00:00:00' AND '2030-01-01 00:00:00' GROUP BY label ORDER BY COUNT(*) DESC LIMIT 10
+DUNG  top [2005-06-01 00:00:00 .. 2005-06-30 23:59:59] node 10 label=KERNDTLB   | 467 gia tri khac nhau; bat dau tu label=KERNDTLB (152659 ung vien); doc truong node cua 152659 ban ghi khop
+DUNG  SQL: SELECT node, COUNT(*) FROM t WHERE time BETWEEN '2005-06-01 00:00:00' AND '2005-06-30 23:59:59' AND label = 'KERNDTLB' GROUP BY node ORDER BY COUNT(*) DESC LIMIT 10
+DUNG  top [1990-01-01 00:00:00 .. 2030-01-01 00:00:00] source 10 word=error   | 5 gia tri khac nhau; bat dau tu chi muc thoi gian (4747647 ung vien); kiem tra tren ban ghi: word=error; doc truong source cua 555444 ban ghi khop
+DUNG  find [2005-08-01 00:00:00 .. 2005-08-31 23:59:59] node=*M1-NC* level>=ERROR   | 8433 ban ghi; bat dau tu chi muc (nguon, muc, thoi gian) (113906 ung vien); gop node=*M1-NC*
+DUNG  SQL: SELECT time, level, source, msg FROM t WHERE time BETWEEN '2005-08-01 00:00:00' AND '2005-08-31 23:59:59' AND node LIKE '%M1-NC%' AND level >= 'ERROR'
+DUNG  count [1990-01-01 00:00:00 .. 2030-01-01 00:00:00] label=*TLB*   | 152735; bat dau tu label=*TLB* (152735 ung vien)
+DUNG  SQL: SELECT COUNT(*) FROM t WHERE time BETWEEN '1990-01-01 00:00:00' AND '2030-01-01 00:00:00' AND label LIKE '%TLB%'
+DUNG  count [1990-01-01 00:00:00 .. 2030-01-01 00:00:00] word=*arity*   | 121512; bat dau tu chi muc thoi gian (4747647 ung vien); kiem tra tren ban ghi: word=*arity*
+DUNG  SQL: SELECT COUNT(*) FROM t WHERE time BETWEEN '1990-01-01 00:00:00' AND '2030-01-01 00:00:00' AND msg LIKE '%arity%'
+DUNG  count [1990-01-01 00:00:00 .. 2030-01-01 00:00:00] word=*r0*   | 10154; bat dau tu chi muc thoi gian (4747647 ung vien); kiem tra tren ban ghi: word=*r0*
+DUNG  SQL: SELECT COUNT(*) FROM t WHERE time BETWEEN '1990-01-01 00:00:00' AND '2030-01-01 00:00:00' AND msg LIKE '%r0%'
+DUNG  count [1990-01-01 00:00:00 .. 2030-01-01 00:00:00] text=*: 0x0* source=KERNEL   | 98839; bat dau tu chi muc (nguon, muc, thoi gian) (4324651 ung vien); kiem tra tren ban ghi: text=*: 0x0*
+DUNG  SQL: SELECT COUNT(*) FROM t WHERE time BETWEEN '1990-01-01 00:00:00' AND '2030-01-01 00:00:00' AND msg LIKE '%: 0x0%' AND source = 'KERNEL'
+DUNG  hist [2005-06-01 00:00:00 .. 2005-07-31 23:59:59] 1440 text=*ache parity err*   | 49 khung; bat dau tu word=*ache* (75514 ung vien); kiem tra tren ban ghi: text=*ache parity err*
+DUNG  SQL: SELECT DAY(time), COUNT(*) FROM t WHERE time BETWEEN '2005-06-01 00:00:00' AND '2005-07-31 23:59:59' AND msg LIKE '%ache parity err%' GROUP BY DAY(time)
+DUNG  top [1990-01-01 00:00:00 .. 2030-01-01 00:00:00] node 10 word=*ocket*   | 1295 gia tri khac nhau; bat dau tu word=*ocket* (60674 ung vien); doc truong node cua 60674 ban ghi khop
+DUNG  SQL: SELECT node, COUNT(*) FROM t WHERE time BETWEEN '1990-01-01 00:00:00' AND '2030-01-01 00:00:00' AND msg LIKE '%ocket%' GROUP BY node ORDER BY COUNT(*) DESC LIMIT 10
+DUNG  so ban ghi cua MOI gia tri truong node   | 69252 gia tri
+DUNG  so ban ghi cua MOI gia tri truong label   | 41 gia tri
+== bgl: TAT CA DEU DUNG

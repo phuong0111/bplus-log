@@ -1,0 +1,11 @@
+# Nguong tu pho bien: so lan xuat hien toi da cua mot tu duoc lap chi muc, tinh theo % so ban ghi (chuong trinh dung 5%)
+nguong,bo,tidx_MB,tu_pho_bien,ms_dung_cay,truy_van,doc
+1%,ssh,26,49,62.989 ms,word=preauth,34 trang chi muc, 6365 ban ghi, 6365 thong diep doc tu tep (6.819 ms)
+1%,bgl,147,98,500.29 ms,word=error,464 trang chi muc, 392069 ban ghi, 392069 thong diep doc tu tep (153.047 ms)
+1%,hdfs,303,37,1275.19 ms,word=exception,65 trang chi muc, 27410 ban ghi, 27410 thong diep doc tu tep (48.177 ms)
+5%,ssh,42,29,90.704 ms,word=preauth,34 trang chi muc, 6365 ban ghi, 6365 thong diep doc tu tep (6.775 ms)
+5%,bgl,211,19,809.941 ms,word=error,464 trang chi muc, 392069 ban ghi, 392069 thong diep doc tu tep (155.158 ms)
+5%,hdfs,323,30,1398.24 ms,word=exception,14 trang chi muc, 0 ban ghi, 0 thong diep doc tu tep (0.069 ms)
+10%,ssh,56,20,113.737 ms,word=preauth,34 trang chi muc, 6365 ban ghi, 6365 thong diep doc tu tep (6.746 ms)
+10%,bgl,232,6,906.613 ms,word=error,464 trang chi muc, 392069 ban ghi, 392069 thong diep doc tu tep (154.083 ms)
+10%,hdfs,339,26,1558.44 ms,word=exception,14 trang chi muc, 0 ban ghi, 0 thong diep doc tu tep (0.075 ms)

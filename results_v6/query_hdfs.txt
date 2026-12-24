@@ -1,0 +1,58 @@
+## hdfs, 11175629 ban ghi, 575397 term
+
+# tep,MB
+.idx,46.6836
+.kidx,54.0898
+.tidx,322.297
+.sfx,293.879
+.terms,19.1602
+.dat,341.053
+.msg,1004.23
+
+# truy_van,so_khop_tb,cu_ban_ghi,cu_thong_diep,cu_trang_chi_muc,cu_trang_du_lieu,cu_ms,moi_ban_ghi,moi_thong_diep,moi_trang_chi_muc,moi_trang_du_lieu,moi_ms,luon_gop_ban_ghi,luon_gop_thong_diep,luon_gop_trang_chi_muc,luon_gop_trang_du_lieu,luon_gop_ms,luon_kiem_tra_ban_ghi,luon_kiem_tra_thong_diep,luon_kiem_tra_trang_chi_muc,luon_kiem_tra_trang_du_lieu,luon_kiem_tra_ms,cu/moi,cach_chon_o_cua_so_cuoi
+find block=blk_3520557540227964233 (toan bo),19,11175629,0,11956,88929,654.040000,0,0,19,0,0.031000,0,0,18,0,0.032000,0,0,18,0,0.032000,21098.1,duyet block=blk_3520557540227964233
+find block=blk_8846* (toan bo),558,11175629,0,12172,88930,636.865000,0,0,238,0,0.061000,0,0,238,0,0.063000,0,0,238,0,0.065000,10440.4,bat dau tu block=blk_8846* (558 ung vien)
+find ip=10.251.43.21 (1 gio),1694.35,536204,0,569,4196,28.925500,0,0,25,0,0.042350,0,0,25,0,0.042700,0,0,25,0,0.042900,683.011,duyet ip=10.251.43.21
+find level>=WARN word=exception (1 gio),4278.85,364342,4423,558,3063,18.980150,3,0,255,2,0.308450,0,0,271,0,0.303900,4360,1511,221,222,1.618750,61.534,bat dau tu chi muc (nguon  muc  thoi gian) (67 ung vien); gop word=exception
+find ip=10.251.43.* level>=WARN (1 ngay),3957.1,5403449,0,5908,42601,250.447050,0,0,893,0,7.594100,0,0,893,0,7.632750,58738,0,510,15562,20.300300,32.9792,bat dau tu ip=10.251.43.* (134654 ung vien); gop chi muc (nguon  muc  thoi gian)
+find text=Got exception while serving (1 gio),8130.75,40740,40740,88,1198,28.995450,8130,8130,58,431,6.477300,8130,8130,97,431,6.580100,8130,8130,52,431,6.450700,4.47647,bat dau tu word=got (5343 ung vien); gop word=serving; gop word=while; gop word=exception; kiem tra tren ban ghi: text=Got exception while serving
+count ip=10.250.* word=received (1 gio),14123.4,426040,51569,461,21191,76.407250,426040,51569,461,21191,80.655450,51569,51569,871,11464,52.420550,426040,51569,461,21191,77.650100,0.947329,bat dau tu chi muc thoi gian (462637 ung vien); kiem tra tren ban ghi: ip=10.250.* word=received
+count word=block (1 gio),425082,436117,436117,462,13484,330.964350,436117,436117,462,13484,330.306650,436117,436117,462,13484,329.636750,436117,436117,462,13484,327.468150,1.00199,bat dau tu chi muc thoi gian (27684 ung vien); kiem tra tren ban ghi: word=block
+hist ip=10.251.43.21 (toan bo),39420,11175629,0,11956,88930,645.259000,0,0,170,0,0.077000,0,0,170,0,0.080000,0,0,170,0,0.076000,8379.99,dem theo khung tren ip=10.251.43.21
+top ip level>=WARN (toan bo),202,11175629,0,11942,88855,376.882000,362793,0,979,9536,58.412000,362793,0,979,9536,57.516000,362793,0,979,9536,58.271000,6.45213,bat dau tu chi muc (nguon  muc  thoi gian) (362793 ung vien); doc truong ip cua 362793 ban ghi khop
+top block (toan bo),575061,11175629,0,11942,88930,661.915000,0,0,35604,0,96.185000,0,0,35604,0,94.365000,0,0,35604,0,95.508000,6.88169,quet doan khoa cua truong block
+find block=*8846* (toan bo),17694,11175629,0,18495,88930,987.918000,0,0,10662,0,2.025000,0,0,10662,0,2.138000,0,0,10662,0,2.032000,487.861,bat dau tu block=*8846* (17694 ung vien)
+find ip=*251.43.2* (1 gio),3487.25,539659,0,600,4247,29.790300,0,0,65,0,0.177100,0,0,65,0,0.179000,0,0,65,0,0.180100,168.212,bat dau tu ip=*251.43.2* (4003 ung vien)
+count word=*xcepti* (1 ngay),105704,4769069,4769069,5159,146873,1498.964250,0,0,381,0,5.527350,0,0,381,0,5.581350,0,0,381,0,5.434100,271.19,bat dau tu word=*xcepti* (1539 ung vien)
+count text=*Receiving blo* (1 gio),85779.3,489680,489680,563,15086,152.897850,489680,489680,563,15086,151.923050,489680,489680,563,15086,151.310100,489680,489680,563,15086,151.396650,1.00642,bat dau tu chi muc thoi gian (670766 ung vien); kiem tra tren ban ghi: text=*Receiving blo*
+so_truy_van_cach_moi_cham_hon_cach_cu,1
+so_truy_van_chon_cham_hon_1.5_lan_cach_tot_nhat,1
+
+# gom_nhom_toan_bo_ge_INFO,so_o,moi_o_mot_countRange_trang,ms,quet_mot_lan_trang,ms,tu_chon_trang,ms
+1_phut,10142,195264,23.076000,3304,5.049000,3304,5.040000
+1_gio,322,3492,0.367000,3304,4.575000,2223,0.432000
+1_ngay,27,384,0.040000,3304,4.641000,364,0.047000
+
+# tra_tu_dien_tren_dia,us,so_lan_doc
+tb_2000_term,9.472,3
+
+# 1000_lan_dem_block_bat_ky,us_moi_truy_van,trang_moi_truy_van,ty_le_lay_tu_bo_dem
+bo_dem_0_trang_moi_tep,54.072,23,0
+bo_dem_64_trang_moi_tep,36.066,23,0.858391
+bo_dem_2048_trang_moi_tep,30.989,23,1
+
+# phan_tich_mot_cau_SQL_us,1.456
+
+# trang_50_dong,kth_tung_dong_us,tim_mot_lan_roi_di_theo_la_us
+trang_1,0.195,0.035
+trang_1000,1.13,0.05
+trang_10000,1.47,0.055
+
+# buoc_sap_xep_truoc_bulk_load,dau_vao_da_co_thu_tu,luon_sap_xep_ms,kiem_tra_truoc_ms
+thoi_gian,co,161.498,3.583
+
+# them_mot_gia_tri_truong_moi_us,chi_tu_dien,0.8271,them_cay_hau_to,19.7051
+
+# cap_nhat_trong_RAM,hai_cay_cu,them_cay_term
+chen_us_moi_ban_ghi,1.03185,2.9721
+xoa_1pct_cu_nhat_ms(111748 ban ghi),1.142,141.55

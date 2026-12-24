@@ -1,0 +1,16 @@
+## ../datasets/ssh/ssh: 3153 tu khac nhau, 0.0268488 MB van ban
+
+# cau_truc,MB_ngoai_danh_sach_tu,xay_ms,dung_ca_tu_ns,tien_to_ns
+mang_sap_xep(danh sach tu: 0.0966263 MB),0,0,88.295000,179.645000
+bang_bam,0.193275,0.172,25.915000,khong_ho_tro
+trie(16277 nut),0.434643,0.362,160.500000,96.425000
+trie_nen(4227 nut),0.112873,0.136,113.300000,89.225000
+tu_dien_theo_trang_tren_tep(bo dem 2048 trang),0,0,5669.450000,11552.100000
+tu_dien_theo_trang_tren_tep(bo dem 0 trang),0,0,7365.650000,15622.150000
+
+# cau_truc,MB_ngoai_danh_sach_tu,xay_ms,tim_chuoi_con_us
+quet_ca_tu_dien,0,0,25.420000
+mang_hau_to(28153 hau to),0.149279,3.59,0.746000
+cay_B+_hau_to(28129 khoa),0.691227,2.147,0.716500
+# them_mot_tu_moi_dai_~24_ky_tu_vao_cay_B+_hau_to_us,5.82505
+# so_tu_khop_trung_binh_cua_mot_chuoi_con,7.4545

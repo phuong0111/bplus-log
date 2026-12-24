@@ -1,0 +1,16 @@
+## ../datasets/hdfs/hdfs: 575397 tu khac nhau, 12.8258 MB van ban
+
+# cau_truc,MB_ngoai_danh_sach_tu,xay_ms,dung_ca_tu_ns,tien_to_ns
+mang_sap_xep(danh sach tu: 30.1887 MB),0,0,350.785000,518.580000
+bang_bam,48.0041,112.971,97.265000,khong_ho_tro
+trie(8067590 nut),215.428,71.564,2183.165000,629.875000
+trie_nen(815343 nut),21.772,14.781,508.600000,504.475000
+tu_dien_theo_trang_tren_tep(bo dem 2048 trang),0,0,9949.000000,19950.100000
+tu_dien_theo_trang_tren_tep(bo dem 0 trang),0,0,12676.200000,24495.350000
+
+# cau_truc,MB_ngoai_danh_sach_tu,xay_ms,tim_chuoi_con_us
+quet_ca_tu_dien,0,0,13587.000000
+mang_hau_to(13448814 hau to),66.8726,3369.68,861.053500
+cay_B+_hau_to(13448813 khoa),340.706,1372.06,217.438000
+# them_mot_tu_moi_dai_~24_ky_tu_vao_cay_B+_hau_to_us,20.7081
+# so_tu_khop_trung_binh_cua_mot_chuoi_con,15968.4

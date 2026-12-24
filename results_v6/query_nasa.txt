@@ -1,0 +1,57 @@
+## nasa, 3461580 ban ghi, 174373 term
+
+# tep,MB
+.idx,69.0781
+.kidx,88.4414
+.tidx,373.699
+.sfx,22.8242
+.terms,3.66016
+.dat,105.639
+.msg,242.452
+
+# truy_van,so_khop_tb,cu_ban_ghi,cu_thong_diep,cu_trang_chi_muc,cu_trang_du_lieu,cu_ms,moi_ban_ghi,moi_thong_diep,moi_trang_chi_muc,moi_trang_du_lieu,moi_ms,luon_gop_ban_ghi,luon_gop_thong_diep,luon_gop_trang_chi_muc,luon_gop_trang_du_lieu,luon_gop_ms,luon_kiem_tra_ban_ghi,luon_kiem_tra_thong_diep,luon_kiem_tra_trang_chi_muc,luon_kiem_tra_trang_du_lieu,luon_kiem_tra_ms,cu/moi,cach_chon_o_cua_so_cuoi
+find status=404 (1 gio),23.2,3096,0,32,35,0.244250,0,0,18,0,0.014700,0,0,18,0,0.014600,0,0,18,0,0.014400,16.6156,duyet status=404
+find status=404 source=shuttle (1 ngay),94.85,58100,0,348,625,4.173750,0,0,193,0,0.600950,0,0,193,0,0.613250,374,0,52,183,0.252050,6.94525,bat dau tu status=404 (311 ung vien); gop chi muc (nguon  muc  thoi gian)
+find host=h000492 (toan bo),913,3461580,0,17570,37186,292.356000,0,0,25,0,0.015000,0,0,25,0,0.015000,0,0,25,0,0.015000,19490.4,duyet host=h000492
+find url=/shuttle/missions/sts-70/* status=200 (1 ngay),2936.85,69196,0,360,745,5.807800,55721,0,383,674,5.127100,0,0,1278,0,1.112200,61360,0,336,745,5.650000,1.13277,bat dau tu status=200 (46983 ung vien); kiem tra tren ban ghi: url=/shuttle/missions/sts-70/*
+count status=200 (1 gio),3328.7,3733,0,34,41,0.335850,0,0,14,0,0.013850,0,0,14,0,0.013850,0,0,14,0,0.013600,24.2491,dem tren status=200
+count level>=WARN word=apollo (1 ngay),90.9,55486,355,682,643,3.200750,355,355,585,385,0.801450,355,355,585,385,0.793000,355,355,585,385,0.780900,3.9937,bat dau tu chi muc (nguon  muc  thoi gian) (294 ung vien); kiem tra tren ban ghi: word=apollo
+hist status=404 (toan bo),20871,3461580,0,17570,37186,293.606000,0,0,188,0,0.174000,0,0,188,0,0.185000,0,0,188,0,0.171000,1687.39,dem theo khung tren status=404
+top url status=404 (toan bo),3551,3461580,0,17556,37186,258.720000,20871,0,181,17441,23.329000,20871,0,180,17441,20.759000,20871,0,180,17441,20.834000,11.0901,bat dau tu status=404 (20871 ung vien); doc truong url cua 20871 ban ghi khop
+top host source=shuttle (1 ngay),2901.5,67345,0,339,725,4.324850,21133,0,196,725,3.550600,21133,0,196,725,3.520950,21133,0,196,725,3.570600,1.21806,bat dau tu chi muc (nguon  muc  thoi gian) (13514 ung vien); doc truong host cua 13514 ban ghi khop
+top url (1 gio),604.65,3019,0,18,34,0.357500,3019,0,32,34,0.366750,3019,0,32,34,0.364300,3019,0,32,34,0.363350,0.974778,bat dau tu chi muc thoi gian (2390 ung vien); doc truong url cua 2390 ban ghi khop
+find url=*apollo-13* (toan bo),92321,3461580,0,18141,37186,341.211000,0,0,1591,0,3.556000,0,0,1591,0,3.568000,0,0,1591,0,3.565000,95.9536,bat dau tu url=*apollo-13* (92321 ung vien)
+count url=*.mpg* status=200 (1 ngay),810.6,65027,0,569,700,6.358200,1912,0,858,22,0.956700,0,0,874,0,0.785550,2701,0,560,552,0.898500,6.64597,bat dau tu url=*.mpg* (503 ung vien); gop status=200
+count word=*atellit* (1 ngay),0.6,66569,66569,348,1520,18.132600,66569,66569,348,1520,18.069500,66569,66569,348,1520,18.186050,66569,66569,348,1520,18.305400,1.00349,bat dau tu chi muc thoi gian (31695 ung vien); kiem tra tren ban ghi: word=*atellit*
+count text=*mission* (1 gio),566.55,2832,2832,33,66,0.755650,2832,2832,33,66,0.753200,2832,2832,33,66,0.750400,2832,2832,33,66,0.754350,1.00325,bat dau tu chi muc thoi gian (3047 ung vien); kiem tra tren ban ghi: text=*mission*
+so_truy_van_cach_moi_cham_hon_cach_cu,0
+so_truy_van_chon_cham_hon_1.5_lan_cach_tot_nhat,2
+
+# gom_nhom_toan_bo_ge_INFO,so_o,moi_o_mot_countRange_trang,ms,quet_mot_lan_trang,ms,tu_chon_trang,ms
+1_phut,498632,27855872,2667.327000,22711,67.517000,22711,66.816000
+1_gio,24853,464768,58.622000,22711,37.209000,22711,35.763000
+1_ngay,1551,19856,2.234000,22711,34.401000,5874,4.076000
+
+# tra_tu_dien_tren_dia,us,so_lan_doc
+tb_2000_term,4.8675,3
+
+# 1000_lan_dem_host_bat_ky,us_moi_truy_van,trang_moi_truy_van,ty_le_lay_tu_bo_dem
+bo_dem_0_trang_moi_tep,34.431,23,0
+bo_dem_64_trang_moi_tep,17.903,23,0.875478
+bo_dem_2048_trang_moi_tep,13.619,23,1
+
+# phan_tich_mot_cau_SQL_us,1.433
+
+# trang_50_dong,kth_tung_dong_us,tim_mot_lan_roi_di_theo_la_us
+trang_1,0.435,0.065
+trang_1000,4.685,0.14
+trang_10000,5.11,0.16
+
+# buoc_sap_xep_truoc_bulk_load,dau_vao_da_co_thu_tu,luon_sap_xep_ms,kiem_tra_truoc_ms
+thoi_gian,khong,43.721,44.997
+
+# them_mot_gia_tri_truong_moi_us,chi_tu_dien,0.2715,them_cay_hau_to,6.17415
+
+# cap_nhat_trong_RAM,hai_cay_cu,them_cay_term
+chen_us_moi_ban_ghi,1.39825,5.5215
+xoa_1pct_cu_nhat_ms(34615 ban ghi),11.367,146.879

@@ -1,0 +1,57 @@
+## bgl, 4747647 ban ghi, 70397 term
+
+# tep,MB
+.idx,27.082
+.kidx,27.4336
+.tidx,210.227
+.sfx,5.33984
+.terms,1.94531
+.dat,144.887
+.msg,225.681
+
+# truy_van,so_khop_tb,cu_ban_ghi,cu_thong_diep,cu_trang_chi_muc,cu_trang_du_lieu,cu_ms,moi_ban_ghi,moi_thong_diep,moi_trang_chi_muc,moi_trang_du_lieu,moi_ms,luon_gop_ban_ghi,luon_gop_thong_diep,luon_gop_trang_chi_muc,luon_gop_trang_du_lieu,luon_gop_ms,luon_kiem_tra_ban_ghi,luon_kiem_tra_thong_diep,luon_kiem_tra_trang_chi_muc,luon_kiem_tra_trang_du_lieu,luon_kiem_tra_ms,cu/moi,cach_chon_o_cua_so_cuoi
+find node=R00-M1-ND* (toan bo),2370,4747647,0,6928,37090,252.740000,0,0,32,0,0.091000,0,0,31,0,0.084000,0,0,31,0,0.084000,2777.36,bat dau tu node=R00-M1-ND* (2370 ung vien)
+find label=KERNDTLB (1 ngay),13.15,910,0,15,7,0.062750,0,0,14,0,0.021750,0,0,14,0,0.021200,0,0,14,0,0.022350,2.88506,khong co ban ghi nao khop
+find node=R0* level>=CRITICAL (1 ngay),80.9,84834,0,180,663,3.490350,682,0,104,13,0.105100,0,0,3601,0,5.352800,682,0,104,13,0.105650,33.2098,bat dau tu chi muc (nguon  muc  thoi gian) (11 ung vien); kiem tra tren ban ghi: node=R0*
+find source=APP level>=CRITICAL word=socket (1 ngay),93.9,6956,303,29,65,0.537300,0,0,22,0,0.016450,0,0,22,0,0.016500,94,42,21,2,0.047300,32.6626,khong co ban ghi nao khop
+count label=KERN* (toan bo),284344,4747647,0,7096,37091,251.296000,0,0,791,0,11.650000,0,0,791,0,11.680000,0,0,791,0,11.832000,21.5705,bat dau tu label=KERN* (284344 ung vien)
+count text=machine check interrupt (1 ngay),0.7,58850,58850,96,1206,24.842750,912,912,30,26,0.549550,912,912,31,26,0.547050,913,913,26,26,0.545000,45.2056,bat dau tu word=check (3 ung vien); gop word=machine; kiem tra tren ban ghi: text=machine check interrupt
+count word=error (1 ngay),6608.75,105363,105363,141,2247,49.306050,105363,105363,141,2247,49.325050,105363,105363,141,2247,49.477400,105363,105363,141,2247,49.552250,0.999615,bat dau tu chi muc thoi gian (133097 ung vien); kiem tra tren ban ghi: word=error
+hist label=APPREAD (toan bo),5983,4747647,0,6928,37091,251.647000,0,0,28,0,0.030000,0,0,28,0,0.029000,0,0,28,0,0.029000,8388.23,dem theo khung tren label=APPREAD
+top node label=KERNDTLB (toan bo),541,4747647,0,6914,37091,186.576000,152734,0,351,1439,7.460000,152734,0,351,1439,7.447000,152734,0,351,1439,7.233000,25.0102,bat dau tu label=KERNDTLB (152734 ung vien); doc truong node cua 152734 ban ghi khop
+top label (toan bo),41,4747647,0,6914,37091,185.616000,0,0,342,0,0.046000,0,0,342,0,0.047000,0,0,342,0,0.045000,4035.13,dem tung gia tri cua truong label
+find node=*M1-ND* (toan bo),121025,4747647,0,7449,37091,286.955000,0,0,1557,0,6.813000,0,0,1557,0,6.722000,0,0,1557,0,6.563000,42.1187,bat dau tu node=*M1-ND* (121025 ung vien)
+count label=*TLB* (toan bo),152735,4747647,0,6958,37091,251.744000,0,0,385,0,2.985000,0,0,385,0,2.992000,0,0,385,0,2.952000,84.3363,bat dau tu label=*TLB* (152735 ung vien)
+count word=*arity* (1 ngay),6879.4,74840,74840,130,1229,13.621650,74840,74840,130,1229,13.716550,74840,74840,130,1229,13.849650,74840,74840,130,1229,13.557200,0.993081,bat dau tu chi muc thoi gian (9387 ung vien); kiem tra tren ban ghi: word=*arity*
+count text=*ache parity err* (1 ngay),2725.15,77607,77607,212,1841,18.796800,3172,3172,140,71,0.815950,3172,3172,140,71,0.823000,3172,3172,140,71,0.845100,23.0367,bat dau tu word=*ache* (26799 ung vien); kiem tra tren ban ghi: text=*ache parity err*
+so_truy_van_cach_moi_cham_hon_cach_cu,0
+so_truy_van_chon_cham_hon_1.5_lan_cach_tot_nhat,0
+
+# gom_nhom_toan_bo_ge_INFO,so_o,moi_o_mot_countRange_trang,ms,quet_mot_lan_trang,ms,tu_chon_trang,ms
+1_phut,30598,38959188,3680.593000,2775,4.784000,2775,4.838000
+1_gio,5804,649644,62.297000,2775,3.674000,2775,3.655000
+1_ngay,1177,27330,2.774000,2775,3.624000,2381,0.448000
+
+# tra_tu_dien_tren_dia,us,so_lan_doc
+tb_2000_term,9.3725,3
+
+# 1000_lan_dem_node_bat_ky,us_moi_truy_van,trang_moi_truy_van,ty_le_lay_tu_bo_dem
+bo_dem_0_trang_moi_tep,48.989,23,0
+bo_dem_64_trang_moi_tep,33.29,23,0.872696
+bo_dem_2048_trang_moi_tep,27.997,23,1
+
+# phan_tich_mot_cau_SQL_us,1.446
+
+# trang_50_dong,kth_tung_dong_us,tim_mot_lan_roi_di_theo_la_us
+trang_1,0.205,0.03
+trang_1000,3.85,0.105
+trang_10000,2.52,0.075
+
+# buoc_sap_xep_truoc_bulk_load,dau_vao_da_co_thu_tu,luon_sap_xep_ms,kiem_tra_truoc_ms
+thoi_gian,co,65.917,1.547
+
+# them_mot_gia_tri_truong_moi_us,chi_tu_dien,0.28185,them_cay_hau_to,5.70635
+
+# cap_nhat_trong_RAM,hai_cay_cu,them_cay_term
+chen_us_moi_ban_ghi,0.81655,3.62715
+xoa_1pct_cu_nhat_ms(47475 ban ghi),1.447,38.066

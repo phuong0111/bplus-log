@@ -1,0 +1,38 @@
+== ssh: 802191 ban ghi trong log goc
+DUNG  tong so ban ghi   | 802191 su kien khop
+DUNG  find [1990-01-01 00:00:00 .. 2030-01-01 00:00:00] event=accepted   | 182 ban ghi; duyet event=accepted
+DUNG  SQL: SELECT time, level, source, msg FROM t WHERE time BETWEEN '1990-01-01 00:00:00' AND '2030-01-01 00:00:00' AND event = 'accepted'
+DUNG  find [2017-12-10 00:00:00 .. 2017-12-12 23:59:59] event=failed user=admin ip=5.*   | 90 ban ghi; bat dau tu ip=5.* (588 ung vien); gop user=admin; kiem tra tren ban ghi: event=failed
+DUNG  SQL: SELECT time, level, source, msg FROM t WHERE time BETWEEN '2017-12-10 00:00:00' AND '2017-12-12 23:59:59' AND event = 'failed' AND user = 'admin' AND ip LIKE '5.%'
+DUNG  find [1990-01-01 00:00:00 .. 2030-01-01 00:00:00] text=POSSIBLE BREAK-IN ATTEMPT ip=173.234.31.186   | 2 ban ghi; bat dau tu ip=173.234.31.186 (10 ung vien); kiem tra tren ban ghi: text=POSSIBLE BREAK-IN ATTEMPT
+DUNG  find [2017-12-20 00:00:00 .. 2017-12-20 23:59:59] word=preauth level>=ERROR   | 74 ban ghi; bat dau tu chi muc (nguon, muc, thoi gian) (74 ung vien); kiem tra tren ban ghi: word=preauth
+DUNG  count [1990-01-01 00:00:00 .. 2030-01-01 00:00:00] event=failed   | 345063; dem tren event=failed
+DUNG  SQL: SELECT COUNT(*) FROM t WHERE time BETWEEN '1990-01-01 00:00:00' AND '2030-01-01 00:00:00' AND event = 'failed'
+DUNG  count [1990-01-01 00:00:00 .. 2030-01-01 00:00:00] word=password user=root ip=183.*   | 76612; bat dau tu ip=183.* (244712 ung vien); kiem tra tren ban ghi: word=password user=root
+DUNG  hist [1990-01-01 00:00:00 .. 2030-01-01 00:00:00] 1440 event=failed user=root   | 24 khung; bat dau tu user=root (323827 ung vien); gop event=failed
+DUNG  SQL: SELECT DAY(time), COUNT(*) FROM t WHERE time BETWEEN '1990-01-01 00:00:00' AND '2030-01-01 00:00:00' AND event = 'failed' AND user = 'root' GROUP BY DAY(time)
+DUNG  hist [2017-12-15 00:00:00 .. 2017-12-15 23:59:59] 60 event=failed   | 24 khung; dem theo khung tren event=failed
+DUNG  SQL: SELECT HOUR(time), COUNT(*) FROM t WHERE time BETWEEN '2017-12-15 00:00:00' AND '2017-12-15 23:59:59' AND event = 'failed' GROUP BY HOUR(time)
+DUNG  top [1990-01-01 00:00:00 .. 2030-01-01 00:00:00] ip 10 event=failed   | 1010 gia tri khac nhau; bat dau tu event=failed (345063 ung vien); doc truong ip cua 345063 ban ghi khop
+DUNG  SQL: SELECT ip, COUNT(*) FROM t WHERE time BETWEEN '1990-01-01 00:00:00' AND '2030-01-01 00:00:00' AND event = 'failed' GROUP BY ip ORDER BY COUNT(*) DESC LIMIT 10
+DUNG  top [2017-12-12 00:00:00 .. 2017-12-18 23:59:59] user 10 event=failed   | 1011 gia tri khac nhau; bat dau tu event=failed (47867 ung vien); doc truong user cua 47867 ban ghi khop
+DUNG  SQL: SELECT user, COUNT(*) FROM t WHERE time BETWEEN '2017-12-12 00:00:00' AND '2017-12-18 23:59:59' AND event = 'failed' GROUP BY user ORDER BY COUNT(*) DESC LIMIT 10
+DUNG  top [1990-01-01 00:00:00 .. 2030-01-01 00:00:00] level 4 text=invalid user admin   | 1 gia tri khac nhau; bat dau tu word=admin (14995 ung vien); kiem tra tren ban ghi: text=invalid user admin; doc truong level cua 14317 ban ghi khop
+DUNG  find [1990-01-01 00:00:00 .. 2030-01-01 00:00:00] event=accepted ip=*.1*   | 176 ban ghi; bat dau tu event=accepted (182 ung vien); kiem tra tren ban ghi: ip=*.1*
+DUNG  SQL: SELECT time, level, source, msg FROM t WHERE time BETWEEN '1990-01-01 00:00:00' AND '2030-01-01 00:00:00' AND event = 'accepted' AND ip LIKE '%.1%'
+DUNG  count [1990-01-01 00:00:00 .. 2030-01-01 00:00:00] ip=*62.140*   | 32953; bat dau tu ip=*62.140* (32953 ung vien)
+DUNG  SQL: SELECT COUNT(*) FROM t WHERE time BETWEEN '1990-01-01 00:00:00' AND '2030-01-01 00:00:00' AND ip LIKE '%62.140%'
+DUNG  count [1990-01-01 00:00:00 .. 2030-01-01 00:00:00] user=*dmi* event=failed   | 8453; bat dau tu user=*dmi* (11733 ung vien); gop event=failed
+DUNG  SQL: SELECT COUNT(*) FROM t WHERE time BETWEEN '1990-01-01 00:00:00' AND '2030-01-01 00:00:00' AND user LIKE '%dmi%' AND event = 'failed'
+DUNG  count [1990-01-01 00:00:00 .. 2030-01-01 00:00:00] word=*xceptio*   | 184; bat dau tu word=*xceptio* (184 ung vien)
+DUNG  SQL: SELECT COUNT(*) FROM t WHERE time BETWEEN '1990-01-01 00:00:00' AND '2030-01-01 00:00:00' AND msg LIKE '%xceptio%'
+DUNG  count [1990-01-01 00:00:00 .. 2030-01-01 00:00:00] text=*port 22*   | 4914; bat dau tu chi muc thoi gian (802191 ung vien); kiem tra tren ban ghi: text=*port 22*
+DUNG  SQL: SELECT COUNT(*) FROM t WHERE time BETWEEN '1990-01-01 00:00:00' AND '2030-01-01 00:00:00' AND msg LIKE '%port 22%'
+DUNG  hist [2017-12-15 00:00:00 .. 2017-12-15 23:59:59] 60 text=*ENTICATION FAIL*   | 24 khung; bat dau tu chi muc thoi gian (16627 ung vien); kiem tra tren ban ghi: text=*ENTICATION FAIL*
+DUNG  SQL: SELECT HOUR(time), COUNT(*) FROM t WHERE time BETWEEN '2017-12-15 00:00:00' AND '2017-12-15 23:59:59' AND msg LIKE '%ENTICATION FAIL%' GROUP BY HOUR(time)
+DUNG  top [1990-01-01 00:00:00 .. 2030-01-01 00:00:00] user 10 ip=*3.62.14* event=failed   | 51 gia tri khac nhau; bat dau tu ip=*3.62.14* (32953 ung vien); gop event=failed; doc truong user cua 10852 ban ghi khop
+DUNG  SQL: SELECT user, COUNT(*) FROM t WHERE time BETWEEN '1990-01-01 00:00:00' AND '2030-01-01 00:00:00' AND ip LIKE '%3.62.14%' AND event = 'failed' GROUP BY user ORDER BY COUNT(*) DESC LIMIT 10
+DUNG  so ban ghi cua MOI gia tri truong ip   | 1243 gia tri
+DUNG  so ban ghi cua MOI gia tri truong user   | 1752 gia tri
+DUNG  so ban ghi cua MOI gia tri truong event   | 2 gia tri
+== ssh: TAT CA DEU DUNG

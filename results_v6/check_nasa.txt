@@ -1,0 +1,43 @@
+== nasa: 3461580 ban ghi trong log goc
+DUNG  tong so ban ghi   | 3461580 su kien khop
+DUNG  find [1995-07-05 00:00:00 .. 1995-07-05 23:59:59] status=404 source=shuttle   | 125 ban ghi; bat dau tu status=404 (454 ung vien); gop chi muc (nguon, muc, thoi gian)
+DUNG  SQL: SELECT time, level, source, msg FROM t WHERE time BETWEEN '1995-07-05 00:00:00' AND '1995-07-05 23:59:59' AND status = '404' AND source = 'shuttle'
+DUNG  find [1990-01-01 00:00:00 .. 2030-01-01 00:00:00] host=h000492   | 913 ban ghi; duyet host=h000492
+DUNG  SQL: SELECT time, level, source, msg FROM t WHERE time BETWEEN '1990-01-01 00:00:00' AND '2030-01-01 00:00:00' AND host = 'h000492'
+DUNG  find [1990-01-01 00:00:00 .. 2030-01-01 00:00:00] status=5* url=/shuttle/*   | 10 ban ghi; bat dau tu status=5* (106 ung vien); kiem tra tren ban ghi: url=/shuttle/*
+DUNG  SQL: SELECT time, level, source, msg FROM t WHERE time BETWEEN '1990-01-01 00:00:00' AND '2030-01-01 00:00:00' AND status LIKE '5%' AND url LIKE '/shuttle/%'
+DUNG  find [1995-08-10 00:00:00 .. 1995-08-20 23:59:59] level>=WARN text=apollo 13   | 2 ban ghi; bat dau tu chi muc (nguon, muc, thoi gian) (2935 ung vien); kiem tra tren ban ghi: text=apollo 13
+DUNG  count [1990-01-01 00:00:00 .. 2030-01-01 00:00:00] status=404   | 20871; dem tren status=404
+DUNG  SQL: SELECT COUNT(*) FROM t WHERE time BETWEEN '1990-01-01 00:00:00' AND '2030-01-01 00:00:00' AND status = '404'
+DUNG  count [1995-07-10 00:00:00 .. 1995-07-20 23:59:59] url=/shuttle/missions/sts-70/* status=200   | 56254; bat dau tu url=/shuttle/missions/sts-70/* (59583 ung vien); gop status=200
+DUNG  SQL: SELECT COUNT(*) FROM t WHERE time BETWEEN '1995-07-10 00:00:00' AND '1995-07-20 23:59:59' AND url LIKE '/shuttle/missions/sts-70/%' AND status = '200'
+DUNG  hist [1995-07-13 00:00:00 .. 1995-07-13 23:59:59] 60 url=/shuttle/missions/sts-70/*   | 24 khung; bat dau tu url=/shuttle/missions/sts-70/* (10713 ung vien)
+DUNG  SQL: SELECT HOUR(time), COUNT(*) FROM t WHERE time BETWEEN '1995-07-13 00:00:00' AND '1995-07-13 23:59:59' AND url LIKE '/shuttle/missions/sts-70/%' GROUP BY HOUR(time)
+DUNG  hist [1990-01-01 00:00:00 .. 2030-01-01 00:00:00] 10080 status=404   | 10 khung; dem theo khung tren status=404
+DUNG  top [1990-01-01 00:00:00 .. 2030-01-01 00:00:00] url 10 status=404   | 3551 gia tri khac nhau; bat dau tu status=404 (20871 ung vien); doc truong url cua 20871 ban ghi khop
+DUNG  SQL: SELECT url, COUNT(*) FROM t WHERE time BETWEEN '1990-01-01 00:00:00' AND '2030-01-01 00:00:00' AND status = '404' GROUP BY url ORDER BY COUNT(*) DESC LIMIT 10
+DUNG  top [1995-07-13 00:00:00 .. 1995-07-13 23:59:59] host 10 source=shuttle   | 5214 gia tri khac nhau; bat dau tu chi muc (nguon, muc, thoi gian) (54215 ung vien); doc truong host cua 54215 ban ghi khop
+DUNG  SQL: SELECT host, COUNT(*) FROM t WHERE time BETWEEN '1995-07-13 00:00:00' AND '1995-07-13 23:59:59' AND source = 'shuttle' GROUP BY host ORDER BY COUNT(*) DESC LIMIT 10
+DUNG  top [1990-01-01 00:00:00 .. 2030-01-01 00:00:00] source 10 word=mpg   | 2 gia tri khac nhau; bat dau tu word=mpg (9 ung vien); doc truong source cua 9 ban ghi khop
+DUNG  find [1995-07-05 00:00:00 .. 1995-07-05 23:59:59] url=*pollo-13* level>=WARN   | 20 ban ghi; bat dau tu chi muc (nguon, muc, thoi gian) (457 ung vien); kiem tra tren ban ghi: url=*pollo-13*
+DUNG  SQL: SELECT time, level, source, msg FROM t WHERE time BETWEEN '1995-07-05 00:00:00' AND '1995-07-05 23:59:59' AND url LIKE '%pollo-13%' AND level >= 'WARN'
+DUNG  count [1990-01-01 00:00:00 .. 2030-01-01 00:00:00] url=*.mpg* status=200   | 44513; bat dau tu url=*.mpg* (44723 ung vien); gop status=200
+DUNG  SQL: SELECT COUNT(*) FROM t WHERE time BETWEEN '1990-01-01 00:00:00' AND '2030-01-01 00:00:00' AND url LIKE '%.mpg%' AND status = '200'
+DUNG  count [1990-01-01 00:00:00 .. 2030-01-01 00:00:00] word=*atellit*   | 37; bat dau tu chi muc thoi gian (3461580 ung vien); kiem tra tren ban ghi: word=*atellit*
+DUNG  SQL: SELECT COUNT(*) FROM t WHERE time BETWEEN '1990-01-01 00:00:00' AND '2030-01-01 00:00:00' AND msg LIKE '%atellit%'
+DUNG  count [1995-08-01 04:00:00 .. 1995-08-05 03:59:59] text=*sts-7*   | 8904; bat dau tu chi muc thoi gian (134940 ung vien); kiem tra tren ban ghi: text=*sts-7*
+DUNG  SQL: SELECT COUNT(*) FROM t WHERE time BETWEEN '1995-08-01 04:00:00' AND '1995-08-05 03:59:59' AND msg LIKE '%sts-7%'
+DUNG  count [1990-01-01 00:00:00 .. 2030-01-01 00:00:00] url=*%20*   | 151; bat dau tu url=*%20* (151 ung vien)
+DUNG  hist [1995-07-13 00:00:00 .. 1995-07-13 23:59:59] 60 url=*sts-70*   | 24 khung; bat dau tu url=*sts-70* (10735 ung vien)
+DUNG  SQL: SELECT HOUR(time), COUNT(*) FROM t WHERE time BETWEEN '1995-07-13 00:00:00' AND '1995-07-13 23:59:59' AND url LIKE '%sts-70%' GROUP BY HOUR(time)
+DUNG  top [1990-01-01 00:00:00 .. 2030-01-01 00:00:00] url 10 url=*count* level>=WARN   | 106 gia tri khac nhau; bat dau tu chi muc (nguon, muc, thoi gian) (21216 ung vien); gop url=*count*; doc truong url cua 303 ban ghi khop
+DUNG  SQL: SELECT url, COUNT(*) FROM t WHERE time BETWEEN '1990-01-01 00:00:00' AND '2030-01-01 00:00:00' AND url LIKE '%count%' AND level >= 'WARN' GROUP BY url ORDER BY COUNT(*) DESC LIMIT 10
+DUNG  so ban ghi cua MOI gia tri truong status   | 8 gia tri
+DUNG  so ban ghi cua MOI gia tri truong url   | 31050 gia tri
+DUNG  so ban ghi cua MOI gia tri truong host   | 137977 gia tri
+DUNG  khong ban ghi nao chua ten may khach cua chinh no   | 137977 ten da kiem tra, 0 dong vi pham
+DUNG  nasa.txt: khong lo ten may khach, khong con email   | 6 chu trong dong yeu cau trung ten may; ngoai ra: 0; email: 0
+DUNG  nasa.msg: khong lo ten may khach, khong con email   | 6 chu trong dong yeu cau trung ten may; ngoai ra: 0; email: 0
+DUNG  nasa.terms: khong lo ten may khach, khong con email   | 5 chu trong dong yeu cau trung ten may; ngoai ra: 0; email: 0
+DUNG  nasa.src: khong lo ten may khach, khong con email   | 0 chu trong dong yeu cau trung ten may; ngoai ra: 0; email: 0
+== nasa: TAT CA DEU DUNG

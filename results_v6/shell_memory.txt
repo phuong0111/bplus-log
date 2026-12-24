@@ -1,0 +1,6 @@
+# che do shell: nap ca bon cay va tu dien vao RAM
+bo,giay,bo_nho_toi_da_MB
+ssh,0.17,167
+bgl,0.57,636
+nasa,1.36,1400
+hdfs,1.58,1466

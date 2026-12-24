@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>logidx: bảng log</title>
+<link rel="icon" href="data:,">
+<style>
+:root {
+  color-scheme: light;
+  --page: #f6f6f4; --surface: #ffffff; --line: #e2e2de; --grid: #ececea;
+  --text: #191919; --text-2: #666666; --accent: #257de0; --accent-ink: #1b64be; --accent-wash: #e8f1fc;
+  --bad: #b3261e; --bad-wash: #fdeceb; --warn: #7a5200; --warn-wash: #fdf3dc;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --page: #111111; --surface: #191919; --line: #333333; --grid: #2a2a2a;
+    --text: #efefef; --text-2: #9c9c9c; --accent: #338ced; --accent-ink: #84b9f3; --accent-wash: #17283b;
+    --bad: #ff9a92; --bad-wash: #3a1a18; --warn: #f0c56b; --warn-wash: #35290f;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--text); font: 15px/1.5 system-ui, "Segoe UI", sans-serif; }
+button, input, select, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+[hidden] { display: none !important; }
+
+.app { display: grid; grid-template-columns: 264px minmax(0, 1fr); min-height: 100vh; }
+aside { border-right: 1px solid var(--line); padding: 20px 16px; background: var(--surface); }
+main { padding: 20px 28px 48px; min-width: 0; }
+h1 { font-size: 17px; margin: 0 0 20px; }
+h1 small { display: block; font-weight: 400; font-size: 13px; color: var(--text-2); }
+h2 { font-size: 15px; margin: 0; }
+aside h2 { margin-bottom: 8px; }
+
+.tables { list-style: none; margin: 0 0 12px; padding: 0; }
+.tables button { width: 100%; display: flex; justify-content: space-between; gap: 8px; border: 0; background: none; padding: 7px 10px; border-radius: 6px; cursor: pointer; text-align: left; }
+.tables button:hover { background: var(--page); }
+.tables button[aria-pressed="true"] { background: var(--accent-wash); color: var(--accent-ink); font-weight: 600; }
+.tables span:last-child { color: var(--text-2); font-weight: 400; font-variant-numeric: tabular-nums; }
+.columns { margin: 20px 0 0; padding: 16px 0 0; border-top: 1px solid var(--line); }
+.columns dl { margin: 0; display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; font-size: 14px; }
+.columns dt { font-family: var(--mono); font-size: 13px; }
+.columns dd { margin: 0; color: var(--text-2); text-align: right; font-variant-numeric: tabular-nums; }
+.hint { color: var(--text-2); font-size: 13px; margin: 8px 0; overflow-wrap: anywhere; }
+
+.tabs { display: flex; gap: 20px; border-bottom: 1px solid var(--line); margin-bottom: 20px; }
+.tabs button { border: 0; background: none; padding: 6px 0 10px; cursor: pointer; color: var(--text-2); border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.tabs button[aria-selected="true"] { color: var(--text); font-weight: 600; border-color: var(--accent); }
+
+.primary, .plain { border-radius: 6px; padding: 7px 14px; cursor: pointer; border: 1px solid var(--line); background: var(--surface); }
+.primary { background: var(--accent-ink); border-color: var(--accent-ink); color: #fff; font-weight: 600; }
+@media (prefers-color-scheme: dark) { .primary { background: #1b64be; border-color: #1b64be; } }
+.plain:hover { border-color: var(--text-2); }
+button:disabled { opacity: .55; cursor: default; }
+.link { border: 0; background: none; padding: 0; color: var(--accent-ink); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+
+textarea { width: 100%; min-height: 112px; resize: vertical; padding: 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); font: 14px/1.55 var(--mono); }
+.row { display: flex; flex-wrap: wrap; gap: 10px 12px; align-items: center; margin: 10px 0; }
+.examples { gap: 6px 16px; font-size: 14px; }
+.status { color: var(--text-2); font-size: 14px; }
+
+.banner { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; padding: 9px 14px; border-radius: 6px; margin-bottom: 16px; background: var(--warn-wash); color: var(--warn); }
+.error { padding: 9px 14px; border-radius: 6px; background: var(--bad-wash); color: var(--bad); margin: 8px 0; overflow-wrap: anywhere; }
+.note { margin: 8px 0; }
+
+.result { margin-top: 24px; }
+.result > code, .sql { display: block; font: 13px/1.5 var(--mono); color: var(--text-2); white-space: pre-wrap; overflow-wrap: anywhere; }
+.scroll { overflow: auto; max-height: 62vh; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); margin-top: 8px; }
+table { border-collapse: collapse; font-size: 13px; font-family: var(--mono); min-width: 100%; }
+th, td { text-align: left; padding: 6px 12px; border-bottom: 1px solid var(--grid); vertical-align: top; white-space: nowrap; }
+th { position: sticky; top: 0; background: var(--surface); border-bottom: 1px solid var(--line); font-family: system-ui, sans-serif; }
+tr:last-child td { border-bottom: 0; }
+td.long { white-space: pre-wrap; overflow-wrap: anywhere; min-width: 340px; max-width: 760px; }
+.num { text-align: right; font-variant-numeric: tabular-nums; }
+.null { color: var(--text-2); font-style: italic; }
+
+.filters { align-items: end; margin: 0 0 20px; }
+.filters label { display: grid; gap: 4px; font-size: 13px; color: var(--text-2); }
+.filters input, .filters select { padding: 6px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--text); font-size: 14px; height: 36px; }
+.filters .grow { flex: 1 1 280px; }
+.filters .grow input { width: 100%; font-family: var(--mono); font-size: 13px; }
+.filters button { height: 36px; }
+.chart { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 16px 18px; margin-bottom: 20px; }
+.chart.loading .plot { opacity: .45; }
+.chart header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; margin-bottom: 12px; }
+.chart footer { margin-top: 12px; display: grid; gap: 6px; justify-items: start; font-size: 14px; }
+.chart .scroll { max-height: 300px; width: 100%; }
+.plot { position: relative; }
+.plot svg { display: block; width: 100%; }
+.plot text { font: 12px system-ui, sans-serif; fill: var(--text-2); }
+.plot text.peak { fill: var(--text); font-weight: 600; }
+.mark { fill: var(--accent); }
+.wash { fill: var(--accent); opacity: .1; }
+.stroke { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.dot { fill: var(--accent); stroke: var(--surface); stroke-width: 2; }
+.tip { position: absolute; top: 0; pointer-events: none; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 6px 10px; font-size: 13px; box-shadow: 0 2px 8px rgb(0 0 0 / .14); white-space: nowrap; }
+.tip b { display: block; font-size: 15px; }
+.tip span { color: var(--text-2); }
+.bars { display: grid; grid-template-columns: minmax(80px, max-content) minmax(0, 1fr); gap: 8px 14px; align-items: center; }
+.bars .name { font: 13px/1.4 var(--mono); max-width: 340px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bars .bar { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.bars .bar i { height: 18px; min-width: 2px; background: var(--accent); border-radius: 0 4px 4px 0; }
+.bars .bar b { font-weight: 500; font-size: 13px; font-variant-numeric: tabular-nums; }
+
+dialog { border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--text); padding: 22px 24px; width: min(560px, 92vw); }
+dialog::backdrop { background: rgb(0 0 0 / .4); }
+dialog p { margin: 10px 0; }
+dialog .row { justify-content: flex-end; margin: 18px 0 0; }
+@media (max-width: 860px) {
+  .app { grid-template-columns: minmax(0, 1fr); }
+  aside { border-right: 0; border-bottom: 1px solid var(--line); }
+  main { padding: 16px; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <h1>logidx<small>Bảng log trên cây B+</small></h1>
+    <h2>Bảng</h2>
+    <ul class="tables" id="tables"></ul>
+    <p class="hint" id="no-tables" hidden>Chưa có bảng nào.</p>
+    <button class="link" id="add-table">Thêm bảng từ tệp log</button>
+    <section class="columns" id="columns" hidden>
+      <h2>Cột và số giá trị</h2>
+      <dl id="column-list"></dl>
+      <p class="hint" id="range"></p>
+    </section>
+  </aside>
+  <main>
+    <div class="banner" id="unsaved" role="status" hidden><span></span><button class="plain" id="save">Lưu thay đổi</button></div>
+    <div class="tabs" role="tablist">
+      <button role="tab" id="tab-query" aria-controls="query" aria-selected="true">Truy vấn</button>
+      <button role="tab" id="tab-charts" aria-controls="charts" aria-selected="false">Biểu đồ</button>
+    </div>
+
+    <section id="query" role="tabpanel" aria-labelledby="tab-query">
+      <textarea id="sql" spellcheck="false" autocomplete="off" aria-label="Câu lệnh SQL" placeholder="SELECT * FROM ten_bang LIMIT 20;"></textarea>
+      <div class="row">
+        <button class="primary" id="run">Chạy</button>
+        <span class="status" id="status" role="status">Ctrl + Enter để chạy</span>
+      </div>
+      <div class="row examples" id="examples"></div>
+      <div id="results"></div>
+    </section>
+
+    <section id="charts" role="tabpanel" aria-labelledby="tab-charts" hidden>
+      <form class="row filters" id="filters">
+        <label>Khung thời gian<select id="unit"><option value="HOUR">Theo giờ</option><option value="DAY">Theo ngày</option></select></label>
+        <label>Cột cần xếp hạng<select id="column"></select></label>
+        <label>Số giá trị<select id="top"><option>5</option><option selected>10</option><option>20</option><option>50</option></select></label>
+        <label class="grow">Điều kiện (phần sau WHERE, có thể để trống)<input id="where" spellcheck="false" autocomplete="off" placeholder="level >= 'ERROR' AND msg LIKE '%timeout%'"></label>
+        <button class="primary">Vẽ</button>
+      </form>
+      <article class="chart" id="time-chart"></article>
+      <article class="chart" id="top-chart"></article>
+    </section>
+  </main>
+</div>
+
+<dialog id="confirm" aria-labelledby="confirm-title">
+  <h2 id="confirm-title">Xác nhận thay đổi dữ liệu</h2>
+  <code class="sql" id="confirm-sql"></code>
+  <p id="confirm-text"></p>
+  <div class="row"><button class="plain" id="confirm-no">Hủy</button><button class="primary" id="confirm-yes">Thực hiện</button></div>
+</dialog>
+
+<script nonce="NONCE">
+'use strict';
+const $ = id => document.getElementById(id);
+const KEY = new URLSearchParams(location.search).get('key') || '';
+const num = n => Number(n).toLocaleString('vi-VN');
+const state = { tables: [], table: null, columns: [], unsaved: '' };
+
+// Tao phan tu. Noi dung luon la chu (textContent), vi thong diep log co the chua HTML.
+function el(tag, props = {}, ...children) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) k in e ? e[k] = v : e.setAttribute(k, v);
+  e.append(...children);
+  return e;
+}
+function svg(tag, attrs = {}, text) {
+  const e = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+  if (text !== undefined) e.textContent = text;
+  return e;
+}
+
+// ---------------------------------------------------------------- goi may chu
+async function send(sql, more = {}) {
+  let r;
+  try {
+    r = await fetch('/sql', { method: 'POST', headers: { 'X-Key': KEY }, body: JSON.stringify({ sql, ...more }) });
+  } catch { throw new Error('Không kết nối được. Chương trình gui.py có còn chạy không?'); }
+  if (r.status === 403) throw new Error('Khóa của trang đã cũ. Hãy mở lại địa chỉ mà gui.py in ra.');
+  const a = await r.json();
+  showUnsaved(a.unsaved);
+  if (a.error) throw new Error(a.error);
+  return a;
+}
+// Chay cau lenh; neu may chu doi xac nhan thi hoi nguoi dung. Tra ve null neu nguoi dung huy.
+async function run(sql) {
+  let a = await send(sql);
+  if (a.confirm) {
+    if (!await ask(a.confirm)) return null;
+    a = await send(sql, { confirm: true });
+  }
+  return a.results;
+}
+async function one(sql) {  // mot cau SELECT cho bieu do hoac cot ben trai
+  const r = (await send(sql)).results[0];
+  if (r.error) throw new Error(r.error);
+  return r.rows;
+}
+
+function ask(statements) {
+  const saving = statements.some(s => /^save/i.test(s)), others = statements.filter(s => !/^save/i.test(s));
+  const paths = state.tables.filter(t => state.unsaved.split(', ').includes(t.name)).map(t => t.path);
+  $('confirm-sql').textContent = statements.join(';\n');
+  $('confirm-text').textContent =
+    (others.length ? 'Các dòng bị xóa chỉ mất hẳn sau khi lưu. ' : '') +
+    (saving ? 'SAVE ghi đè các tệp chỉ mục' + (paths.length ? ': ' + paths.join(', ') : '') + '. Không hoàn tác được.' : '');
+  const d = $('confirm');
+  d.returnValue = '';
+  d.showModal();
+  $('confirm-no').focus();
+  return new Promise(done => d.addEventListener('close', () => done(d.returnValue === 'yes'), { once: true }));
+}
+$('confirm-yes').onclick = () => $('confirm').close('yes');
+$('confirm-no').onclick = () => $('confirm').close('no');
+
+function showUnsaved(names) {
+  state.unsaved = names;
+  $('unsaved').hidden = !names;
+  $('unsaved').firstChild.textContent = `Bảng ${names} có thay đổi chưa lưu, mới chỉ nằm trong bộ nhớ.`;
+}
+
+// ---------------------------------------------------------------- danh sach bang
+async function loadTables() {
+  const rows = await one('SHOW TABLES');
+  state.tables = rows.map(([name, count, from, to, path]) => ({ name: name.replace(' (chua luu)', ''), count, from, to, path, broken: count === 'loi' }));
+  $('no-tables').hidden = rows.length > 0;
+  $('tables').replaceChildren(...state.tables.map(t => {
+    const b = el('button', { type: 'button', onclick: () => choose(t.name).catch(fail) }, el('span', {}, t.name), el('span', {}, t.broken ? 'lỗi' : num(t.count)));
+    b.dataset.name = t.name;
+    return el('li', {}, b);
+  }));
+  const keep = state.tables.find(t => t.name === state.table) || state.tables.find(t => !t.broken) || state.tables[0];
+  if (keep) await choose(keep.name, true); else { $('columns').hidden = true; examples(); }
+}
+async function choose(name, quiet) {
+  const t = state.tables.find(x => x.name === name), changed = state.table !== name;
+  state.table = name;
+  for (const b of $('tables').querySelectorAll('button')) b.setAttribute('aria-pressed', b.dataset.name === name);
+  $('columns').hidden = false;
+  if (t.broken) {
+    state.columns = [];
+    $('column-list').replaceChildren();
+    $('range').textContent = t.path;  // o day la cau bao loi cua chuong trinh
+    $('column').replaceChildren();
+    examples();
+    return draw();
+  }
+  const rows = await one('DESCRIBE ' + name);
+  if (state.table !== name) return;  // nguoi dung da chon bang khac trong luc cho
+  state.columns = rows.map(r => ({ name: r[0], values: r[3] }));
+  $('column-list').replaceChildren(...state.columns.flatMap(c => [el('dt', {}, c.name), el('dd', {}, c.values && num(c.values))]));
+  $('range').textContent = t.from ? `Từ ${t.from} đến ${t.to} (UTC)` : 'Bảng rỗng';
+  const names = fields().concat('source', 'level'), old = $('column').value;
+  $('column').replaceChildren(...names.map(n => el('option', {}, n)));
+  $('column').value = !changed && names.includes(old) ? old : names[0];
+  if (changed) $('unit').value = seconds(t.to) - seconds(t.from) > 14 * 86400 ? 'DAY' : 'HOUR';
+  examples();
+  if (!$('charts').hidden && (changed || quiet)) draw();
+}
+// Truong cua log trung tu khoa SQL thi khong viet duoc trong cau SELECT
+const NOT_FIELDS = 'id time source level msg select from where and group by order limit values into table'.split(' ');
+const fields = () => state.columns.map(c => c.name).filter(n => !NOT_FIELDS.includes(n));
+
+function examples() {
+  const t = state.table, f = fields(), box = $('examples');
+  const list = [];
+  if (t) {
+    list.push(['Xem các dòng đầu', `SELECT * FROM ${t} LIMIT 20;`],
+      ['Lỗi mới nhất', `SELECT time, source, msg FROM ${t} WHERE level >= 'ERROR' ORDER BY time DESC LIMIT 20;`],
+      ['Tìm trong thông điệp', `SELECT time, level, msg FROM ${t} WHERE msg LIKE '%error%' LIMIT 20;`],
+      ['Đếm theo ngày', `SELECT DAY(time), COUNT(*) FROM ${t} GROUP BY DAY(time);`]);
+    if (f.length) list.push([`Giá trị ${f[0]} nhiều nhất`, `SELECT ${f[0]}, COUNT(*) FROM ${t} GROUP BY ${f[0]} ORDER BY COUNT(*) DESC LIMIT 10;`]);
+  }
+  box.replaceChildren(...(list.length ? [el('span', { className: 'status' }, 'Ví dụ:')] : []),
+    ...list.map(([name, sql]) => el('button', { type: 'button', className: 'link', onclick: () => { $('sql').value = sql; execute(); } }, name)));
+}
+$('add-table').onclick = () => {
+  show('query');
+  $('sql').value = "CREATE TABLE ten_bang FROM 'duong_dan_tep_log';";
+  $('sql').focus();
+  $('sql').setSelectionRange(13, 21);
+};
+
+// ---------------------------------------------------------------- man hinh truy van
+async function execute(sql = $('sql').value) {
+  if ($('run').disabled) return;
+  $('run').disabled = true;
+  $('status').textContent = 'Đang chạy…';
+  try {
+    const results = await run(sql);
+    $('status').textContent = results ? '' : 'Đã hủy, chưa câu lệnh nào chạy.';
+    if (results) {
+      $('results').replaceChildren(...results.map(view));
+      if (results.some(r => !/^(select|explain|show|desc)/i.test(r.sql))) await loadTables();
+    }
+  } catch (e) {
+    $('status').textContent = '';
+    fail(e);
+  } finally { $('run').disabled = false; }
+}
+function fail(e) {
+  show('query');
+  $('results').replaceChildren(el('p', { className: 'error', role: 'alert' }, e.message));
+}
+function view(r) {
+  const box = el('section', { className: 'result' }, el('code', {}, r.sql));
+  if (r.error) { box.append(el('p', { className: 'error', role: 'alert' }, r.error)); return box; }
+  for (const n of r.notes) box.append(el('p', { className: 'note' }, n));
+  if (!r.columns.length) return box;
+  box.append(el('p', { className: 'status note' }, `${num(r.rows.length)} dòng, ${r.ms.toLocaleString('vi-VN', { maximumSignificantDigits: 3 })} ms` +
+    (r.limited ? `. Chỉ lấy ${num(r.limited)} dòng đầu vì câu lệnh không có LIMIT.` : '')));
+  if (r.rows.length) box.append(grid(r.columns, r.rows));
+  return box;
+}
+function grid(columns, rows) {
+  const right = columns.map(c => c === 'COUNT(*)' || c === 'id' || c === 'so dong' || c === 'so gia tri');
+  const cell = (v, i) => v === 'NULL' ? el('td', { className: 'null' }, v)
+    : el('td', { className: right[i] ? 'num' : v.length > 60 ? 'long' : '' }, right[i] && v && !isNaN(v) && columns[i] !== 'id' ? num(v) : v);
+  return el('div', { className: 'scroll', tabIndex: 0 }, el('table', {},
+    el('thead', {}, el('tr', {}, ...columns.map((c, i) => el('th', { className: right[i] ? 'num' : '', scope: 'col' }, c)))),
+    el('tbody', {}, ...rows.map(r => el('tr', {}, ...r.map(cell))))));
+}
+$('run').onclick = () => execute();
+$('sql').onkeydown = e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); execute(); } };
+$('save').onclick = () => { show('query'); execute('SAVE'); };
+
+// ---------------------------------------------------------------- man hinh bieu do
+const seconds = s => Date.UTC(+s.slice(0, 4), s.slice(5, 7) - 1, +s.slice(8, 10), +s.slice(11, 13) || 0) / 1000;
+const pad = n => String(n).padStart(2, '0');
+const day = t => { const d = new Date(t * 1000); return `${pad(d.getUTCDate())}/${pad(d.getUTCMonth() + 1)}`; };
+const stamp = (t, unit) => { const d = new Date(t * 1000); return `${day(t)}/${d.getUTCFullYear()}` + (unit === 'HOUR' ? ` ${pad(d.getUTCHours())}:00` : ''); };
+const MAX_ROWS = 10000;
+let turn = 0, series = null;
+
+async function draw() {
+  const t = state.table, mine = ++turn;
+  if (!t || !state.columns.length) {
+    series = null;
+    for (const id of ['time-chart', 'top-chart']) $(id).replaceChildren(el('p', { className: 'hint' }, t ? `Không mở được bảng ${t}.` : 'Chưa có bảng nào để vẽ.'));
+    return;
+  }
+  const unit = $('unit').value, col = $('column').value, cond = $('where').value.trim(), where = cond ? ` WHERE ${cond}` : '';
+  const f = `${unit}(time)`;
+  const jobs = [
+    ['time-chart', `Số bản ghi của ${t} theo ${unit === 'HOUR' ? 'giờ' : 'ngày'}`, `SELECT ${f}, COUNT(*) FROM ${t}${where} GROUP BY ${f} ORDER BY ${f} LIMIT ${MAX_ROWS}`,
+      rows => timeChart(rows, unit), [unit === 'HOUR' ? 'Giờ' : 'Ngày', 'Số bản ghi']],
+    ['top-chart', `Giá trị ${col} nhiều nhất trong ${t}`, `SELECT ${col}, COUNT(*) FROM ${t}${where} GROUP BY ${col} ORDER BY COUNT(*) DESC LIMIT ${$('top').value}`,
+      barChart, [col, 'Số bản ghi']]];
+  for (const [id] of jobs) $(id).classList.add('loading');
+  for (const [id, title, sql, make, heads] of jobs) {
+    let body, extra = '', rows = [];
+    try {
+      const a = await send(sql, { single: true });
+      if (a.results[0].error) throw new Error(a.results[0].error);
+      rows = a.results[0].rows;
+      extra = `${a.results[0].ms.toLocaleString('vi-VN', { maximumSignificantDigits: 3 })} ms`;
+      body = rows.length ? null : el('p', { className: 'hint' }, 'Không có bản ghi nào khớp.');
+    } catch (e) { body = el('p', { className: 'error', role: 'alert' }, e.message); }
+    if (mine !== turn) return;  // da co lan ve moi hon
+    const card = $(id), plot = el('div', { className: 'plot' });
+    if (id === 'time-chart') series = null;
+    card.classList.remove('loading');
+    card.replaceChildren(el('header', {}, el('h2', {}, title), el('span', { className: 'status' }, extra)), plot);
+    plot.append(...(body ? [body] : []));
+    if (!body) { const made = make(rows, plot); if (made) plot.append(made); }
+    const data = el('div', { hidden: true }), foot = el('footer', {}, el('code', { className: 'sql' }, sql));
+    if (rows.length) {
+      const b = el('button', { type: 'button', className: 'link' }, 'Xem bảng số liệu');
+      b.onclick = () => {
+        if (!data.firstChild) data.append(grid([heads[0], 'COUNT(*)'], rows));
+        data.hidden = !data.hidden;
+        b.textContent = data.hidden ? 'Xem bảng số liệu' : 'Ẩn bảng số liệu';
+      };
+      foot.append(b, data);
+      data.style.width = '100%';
+      if (rows.length === MAX_ROWS) foot.prepend(el('p', { className: 'hint' }, `Chỉ hiện ${num(MAX_ROWS)} khung đầu tiên. Hãy thêm điều kiện thời gian hoặc chọn theo ngày.`));
+    }
+    card.append(foot);
+  }
+}
+
+// Gia tri lon nhat -> cac vach chia tron so
+function ticks(max) {
+  const raw = Math.max(max, 1) / 4, p = 10 ** Math.floor(Math.log10(raw));
+  const step = Math.max(1, [1, 2, 5, 10].find(m => m * p >= raw) * p), v = [];
+  for (let x = 0; ; x += step) { v.push(x); if (x >= max) return v; }
+}
+const short = n => n >= 1e6 ? num(n / 1e6) + ' triệu' : num(n);
+
+// Cau GROUP BY chi tra ve khung co ban ghi: dien so 0 vao cac khung trong, neu khong bieu do noi lien qua khoang trong
+function timeChart(rows, unit) {
+  const step = unit === 'HOUR' ? 3600 : 86400, first = seconds(rows[0][0]), n = (seconds(rows.at(-1)[0]) - first) / step + 1;
+  if (n > 20000) return el('p', { className: 'hint' }, `Khoảng thời gian có ${num(n)} khung, quá nhiều để vẽ. Hãy chọn theo ngày hoặc thêm điều kiện thời gian.`);
+  const values = new Array(n).fill(0);
+  for (const [t, c] of rows) values[(seconds(t) - first) / step] = +c;
+  series = { values, first, step, unit, at: null };
+  requestAnimationFrame(paint);
+  return null;
+}
+function paint() {
+  const box = $('time-chart').querySelector('.plot');
+  if (!series || !box || !box.clientWidth) return;
+  const { values, first, step, unit } = series, n = values.length;
+  const W = box.clientWidth, H = 260, L = 66, R = 14, T = 24, B = 28, w = W - L - R, h = H - T - B;
+  const max = Math.max(...values), marks = ticks(max), top = marks.at(-1), slot = w / n;
+  const x = i => L + slot * (i + .5), y = v => T + h - v / top * h;
+  const s = svg('svg', { viewBox: `0 0 ${W} ${H}`, height: H, tabindex: 0, role: 'img',
+    'aria-label': `${num(n)} khung từ ${stamp(first, unit)} đến ${stamp(first + (n - 1) * step, unit)}, cao nhất ${num(max)}. Dùng phím mũi tên để xem từng khung.` });
+  for (const v of marks) {
+    s.append(svg('line', { x1: L, x2: W - R, y1: y(v), y2: y(v), stroke: v ? 'var(--grid)' : 'var(--line)' }),
+      svg('text', { x: L - 8, y: y(v) + 4, 'text-anchor': 'end' }, short(v)));
+  }
+  const days = n * step / 86400;  // nhan truc ngang: dau ngay, hoac vai gio mot nhan khi khoang ngan
+  const gap = days > 2 ? Math.ceil(days / Math.max(2, Math.floor(w / 90))) * 86400 : Math.max(step, Math.ceil(n / Math.max(2, Math.floor(w / 110))) * step);
+  for (let i = 0, last = -1e9; i < n; ++i) {
+    const t = first + i * step;
+    if ((days > 2 ? t % 86400 === 0 : true) && t - last >= gap && x(i) < W - R - 14) {
+      s.append(svg('text', { x: x(i), y: H - 8, 'text-anchor': 'middle' }, days > 365 ? stamp(t, 'DAY') : days > 2 ? day(t) : unit === 'HOUR' ? `${day(t)} ${pad(new Date(t * 1000).getUTCHours())}h` : day(t)));
+      last = t;
+    }
+  }
+  if (slot >= 5) {  // du cho: cot; qua nhieu khung: duong va nen nhat
+    const bw = Math.min(24, slot - 2);
+    values.forEach((v, i) => {
+      if (!v) return;
+      const a = x(i) - bw / 2, b = y(v), r = Math.min(4, bw / 2, T + h - b);
+      s.append(svg('path', { class: 'mark', d: `M${a},${T + h}V${b + r}Q${a},${b} ${a + r},${b}H${a + bw - r}Q${a + bw},${b} ${a + bw},${b + r}V${T + h}Z` }));
+    });
+  } else {
+    const line = values.map((v, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join('');
+    s.append(svg('path', { class: 'wash', d: `${line}L${x(n - 1)},${T + h}L${x(0)},${T + h}Z` }), svg('path', { class: 'stroke', d: line }));
+  }
+  const peak = values.indexOf(max);
+  const label = svg('text', { class: 'peak', x: Math.min(Math.max(x(peak), L + 24), W - R - 24), y: y(max) - 7, 'text-anchor': 'middle' }, num(max));
+  const guide = svg('line', { y1: T, y2: T + h, stroke: 'var(--text-2)', visibility: 'hidden' });
+  const dot = svg('circle', { class: 'dot', r: 5, visibility: 'hidden' });
+  const tip = el('div', { className: 'tip', hidden: true });
+  s.append(label, guide, dot);
+  const point = i => {
+    series.at = i;
+    const off = i === null;
+    tip.hidden = off;
+    label.setAttribute('visibility', off ? 'visible' : 'hidden');  // khung chu cua con tro co the de len nhan nay
+    for (const m of [guide, dot]) m.setAttribute('visibility', off ? 'hidden' : 'visible');
+    if (off) return;
+    guide.setAttribute('x1', x(i)); guide.setAttribute('x2', x(i));
+    dot.setAttribute('cx', x(i)); dot.setAttribute('cy', y(values[i]));
+    tip.replaceChildren(el('b', {}, num(values[i])), el('span', {}, stamp(first + i * step, unit)));
+    tip.style.left = Math.min(Math.max(x(i) + 12, 0), W - tip.offsetWidth) + 'px';
+    if (x(i) + 12 + tip.offsetWidth > W) tip.style.left = x(i) - 12 - tip.offsetWidth + 'px';
+  };
+  s.onpointermove = e => point(Math.min(n - 1, Math.max(0, Math.floor((e.clientX - s.getBoundingClientRect().left - L) / slot))));
+  s.onpointerleave = s.onblur = () => point(null);
+  s.onkeydown = e => {
+    const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+    if (!d) return;
+    e.preventDefault();
+    point(series.at === null ? peak : Math.min(n - 1, Math.max(0, series.at + d)));
+  };
+  box.replaceChildren(s, tip);
+}
+new ResizeObserver(paint).observe($('time-chart'));
+
+function barChart(rows) {
+  const max = +rows[0][1];
+  return el('div', { className: 'bars' }, ...rows.flatMap(([name, c]) => {
+    const i = el('i');
+    i.style.width = `calc((100% - 90px) * ${c / max})`;
+    return [el('span', { className: 'name', title: name }, name), el('span', { className: 'bar' }, i, el('b', {}, num(c)))];
+  }));
+}
+$('filters').onsubmit = e => { e.preventDefault(); draw(); };
+for (const id of ['unit', 'column', 'top']) $(id).onchange = draw;
+
+// ---------------------------------------------------------------- chuyen man hinh
+function show(name) {
+  for (const n of ['query', 'charts']) {
+    $(n).hidden = n !== name;
+    $('tab-' + n).setAttribute('aria-selected', n === name);
+  }
+  if (name === 'charts') draw();
+}
+$('tab-query').onclick = () => show('query');
+$('tab-charts').onclick = () => show('charts');
+window.addEventListener('beforeunload', e => { if (state.unsaved) e.preventDefault(); });
+
+loadTables().catch(fail);
+</script>
+</body>
+</html>

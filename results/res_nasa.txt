@@ -1,0 +1,45 @@
+## nasa
+so_ban_ghi,3461580
+tu,1995-07-01 04:00:01
+den,1995-09-01 03:59:53
+khoang_ngay,61.9999
+so_giay_co_log,2075506
+tb_ban_ghi_moi_giay_co_log,1.66782
+max_ban_ghi_cung_giay,20
+ban_ghi_den_tre,1
+ty_le_den_tre_pct,2.88885e-05
+so_nguon,16
+muc_INFO_WARN_ERROR_CRITICAL,3440364/21110/106/0
+
+# xay_dung,ms,chieu_cao,so_la,lap_day_la_pct,tep_MB
+thoi_gian_chen_theo_thu_tu_tep,294.027,4,32429,50.3949,133.387
+thoi_gian_bulk_load,394.824,3,16343,99.9974,69.0781
+khoa_ghep_bulk_load,532.826,4,22044,100,88.4414
+validate,ok
+
+nguon_loc,history
+muc_hiem,ERROR
+
+# dem_khoang,so_ban_ghi_tb,dem_tang_cuong_us,duyet_la_us
+1_gio,3268,2.03226,8.87867
+1_ngay,65844,1.71615,138.42
+7_ngay,398632,1.9281,760.343
+
+# liet_ke,so_khop_tb,cu_ban_ghi_doc,cu_trang,cu_ms,moi_ban_ghi_doc,moi_trang,moi_ms
+khong_loc_1_phut,61.1,61.1,4.295,0.0170325,61.1,258.085,0.130379
+muc_ge_WARN_moi_nguon_1_gio,18.32,3180.97,19.24,0.461817,18.32,192.35,0.0911556
+muc_ge_WARN_moi_nguon_1_ngay,301.5,51596.9,264.2,7.54858,301.5,195.9,0.314259
+nguon_history_ge_WARN_1_ngay,107.3,62069.1,314,9.17879,107.3,12.9,0.0776487
+chi_muc_ERROR_7_ngay,7.6,462751,2295.4,70.7734,7.6,64,0.0624276
+
+# gom_nhom,so_o_khac_0,cu_ban_ghi_doc,cu_trang,cu_ms,moi_trang,moi_ms
+dem_theo_gio_toan_bo(hourly_agg),1369,0,17556,67.0906,8928,5.02485
+dem_ge_WARN_theo_ngay_x_nguon_x_muc,634,3.46158e+06,17556,508.581,24192,9.40376
+
+# phan_trang,us_kth,us_bo_qua_tuan_tu
+50_moi_nhat_truoc_t(desc_sort),1.97021,
+trang_10,1.82406,0.95423
+trang_1000,5.33497,251.382
+trang_10000,6.05756,2732.3
+
+# tep_chi_muc_MB,idx,69.0781,kidx,88.4414,dat,422.556

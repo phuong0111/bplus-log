@@ -1,0 +1,31 @@
+# Chuong trinh da bien dich
+/logidx
+/test
+/bench
+/bench_filter
+/bench_real
+/bench_query
+/bench_struct
+*.exe
+*.o
+*.dSYM/
+
+# Du lieu va chi muc tao khi chay
+/db/
+/logs.txt
+*.idx
+*.kidx
+*.tidx
+*.sfx
+*.terms
+*.src
+*.dat
+*.msg
+*.commit
+
+# Moi truong lam viec
+__pycache__/
+.DS_Store
+.vscode/
+.claude/
+/plans/

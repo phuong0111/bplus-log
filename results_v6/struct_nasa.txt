@@ -1,0 +1,16 @@
+## ../datasets/nasa/nasa: 174372 tu khac nhau, 1.96195 MB van ban
+
+# cau_truc,MB_ngoai_danh_sach_tu,xay_ms,dung_ca_tu_ns,tien_to_ns
+mang_sap_xep(danh sach tu: 6.29277 MB),0,0,171.280000,186.995000
+bang_bam,11.7112,14.214,39.895000,khong_ho_tro
+trie(318339 nut),8.50057,4.393,342.795000,99.910000
+trie_nen(201881 nut),5.3908,2.869,250.920000,88.275000
+tu_dien_theo_trang_tren_tep(bo dem 2048 trang),0,0,4855.400000,9471.600000
+tu_dien_theo_trang_tren_tep(bo dem 0 trang),0,0,7312.200000,14919.700000
+
+# cau_truc,MB_ngoai_danh_sach_tu,xay_ms,tim_chuoi_con_us
+quet_ca_tu_dien,0,0,1124.482456
+mang_hau_to(2057250 hau to),10.6412,417.355,90.958500
+cay_B+_hau_to(2054717 khoa),27.5318,103.97,45.988000
+# them_mot_tu_moi_dai_~24_ky_tu_vao_cay_B+_hau_to_us,7.5246
+# so_tu_khop_trung_binh_cua_mot_chuoi_con,1718.7

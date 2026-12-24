@@ -1,0 +1,16 @@
+## ../datasets/bgl/bgl: 70397 tu khac nhau, 1.23714 MB van ban
+
+# cau_truc,MB_ngoai_danh_sach_tu,xay_ms,dung_ca_tu_ns,tien_to_ns
+mang_sap_xep(danh sach tu: 2.14882 MB),0,0,180.585000,282.395000
+bang_bam,4.31563,5.978,24.140000,khong_ho_tro
+trie(255944 nut),6.83444,2.352,310.285000,152.915000
+trie_nen(111100 nut),2.96669,1.268,231.735000,139.840000
+tu_dien_theo_trang_tren_tep(bo dem 2048 trang),0,0,9106.450000,18573.500000
+tu_dien_theo_trang_tren_tep(bo dem 0 trang),0,0,12002.900000,23865.550000
+
+# cau_truc,MB_ngoai_danh_sach_tu,xay_ms,tim_chuoi_con_us
+quet_ca_tu_dien,0,0,674.725000
+mang_hau_to(1297240 hau to),6.5214,203.991,596.626000
+cay_B+_hau_to(1297240 khoa),6.85578,47.341,135.207500
+# them_mot_tu_moi_dai_~24_ky_tu_vao_cay_B+_hau_to_us,4.46975
+# so_tu_khop_trung_binh_cua_mot_chuoi_con,6083.89

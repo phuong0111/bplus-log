@@ -1,0 +1,17 @@
+## Kich thuoc tep chi muc (MB)
+idx_thoi_gian,16.2266
+idx_khoa_ghep,27.2188
+
+## Liet ke moi su kien khop (trung binh 50 cua so ngau nhien)
+truy_van,so_khop,A_ban_ghi_doc,A_trang_idx,A_ms,B_ban_ghi_doc,B_trang_idx,B_ms
+sshd_ERROR+_1_gio,533.94,6552.32,29.92,1.24921,533.94,7.74,0.139622
+moi_nguon_ERROR+_1_gio,741.88,6160.7,28.9,1.08719,741.88,39.7,0.240878
+moi_nguon_CRITICAL_1_ngay,697.62,144798,595.44,23.9882,697.62,23.44,0.617947
+sshd_ERROR+_1_ngay,9303.9,143376,593.52,25.57,9303.9,36.9,2.88462
+khong_loc_1_phut,90.12,90.12,4.42,0.0211537,90.12,73.3,0.0753057
+
+## Dem va gom nhom (khong can noi dung ban ghi)
+truy_van,so_nhom,A_ban_ghi_doc,A_trang_idx,A_ms,B_ban_ghi_doc,B_trang_idx,B_ms
+dem_ERROR+_theo_nguon_1_gio,5,6392.16,29.92,1.10887,0,72,0.0395487
+dem_ERROR+_theo_nguon_1_ngay,5,144627,595.65,26.1689,0,72,0.0561565
+bieu_do_ERROR+_theo_gio_x_nguon_7_ngay,840,1e+06,4126,172.104,0,12096,5.78414

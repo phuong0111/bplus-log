@@ -1,0 +1,45 @@
+# Phien ban truoc va nay: cung may, cung luc, xen ke 3 lan, lay trung vi; tep da nam trong bo dem cua he dieu hanh
+# bo;phep do;truoc;nay;nay/truoc
+ssh;find event=accepted (toan bo) ms;0.105;0.031;0.30
+ssh;find event=failed user=admin (1 ngay) ms;0.45;0.1804;0.40
+ssh;count text=POSSIBLE BREAK-IN ATTEMPT (1 ngay) ms;3.055;2.921;0.96
+ssh;top ip event=failed (toan bo) ms;35.53;34.73;0.98
+ssh;top user (toan bo) ms;1.901;0.467;0.25
+ssh;tra mot term trong tu dien us;30.23;5.456;0.18
+ssh;nap chi muc vao RAM ms;87.8;90.19;1.01
+ssh;them mot ban ghi, gia tri da co us;7.613;7.699;1.04
+ssh;them mot ban ghi mang mot gia tri moi dai 23 ky tu us;7.903;13.09;1.66
+ssh;xoa 1% cu nhat ms;14.03;14.14;1.03
+bgl;find node=R00-M1-ND* (toan bo) ms;0.241;0.106;0.44
+bgl;find label=KERNDTLB (1 ngay) ms;0.1258;0.02175;0.17
+bgl;count word=error (1 ngay) ms;27.8;28.57;1.04
+bgl;top node label=KERNDTLB (toan bo) ms;7.485;7.323;0.99
+bgl;top label (toan bo) ms;0.411;0.046;0.11
+bgl;tra mot term trong tu dien us;39.25;9.246;0.23
+bgl;nap chi muc vao RAM ms;326.2;329.8;1.01
+bgl;them mot ban ghi, gia tri da co us;7.54;7.647;1.01
+bgl;them mot ban ghi mang mot gia tri moi dai 23 ky tu us;7.831;14;1.72
+bgl;xoa 1% cu nhat ms;48.11;47.01;0.98
+nasa;find status=404 (1 gio) ms;0.1359;0.01375;0.10
+nasa;find host=h000492 (toan bo) ms;0.143;0.015;0.10
+nasa;count status=200 (1 gio) ms;0.1289;0.01312;0.10
+nasa;count level>=WARN word=apollo (1 ngay) ms;1.224;0.7067;0.58
+nasa;top url status=404 (toan bo) ms;23.23;22.09;0.95
+nasa;top url (1 gio) ms;0.3601;0.3271;0.92
+nasa;tra mot term trong tu dien us;41.33;4.753;0.11
+nasa;nap chi muc vao RAM ms;740.6;770.1;1.06
+nasa;them mot ban ghi, gia tri da co us;8.957;9.412;1.11
+nasa;them mot ban ghi mang mot gia tri moi dai 23 ky tu us;9.015;16.42;1.90
+nasa;xoa 1% cu nhat ms;102;102;1.00
+hdfs;find block=blk_3520557540227964233 (toan bo) ms;0.157;0.032;0.21
+hdfs;find ip=10.251.43.21 (1 gio) ms;0.1648;0.04163;0.25
+hdfs;find level>=WARN word=exception (1 gio) ms;0.3296;0.05887;0.19
+hdfs;count ip=10.250.* word=received (1 gio) ms;74.27;74.92;1.01
+hdfs;count word=block (1 gio) ms;281.8;286.2;1.02
+hdfs;top ip level>=WARN (toan bo) ms;58.23;56.99;0.98
+hdfs;top block (toan bo) ms;82.14;86.21;1.05
+hdfs;tra mot term trong tu dien us;49.34;9.444;0.20
+hdfs;nap chi muc vao RAM ms;522.7;931.7;1.83
+hdfs;them mot ban ghi, gia tri da co us;8.328;8.522;1.08
+hdfs;them mot ban ghi mang mot gia tri moi dai 23 ky tu us;8.599;23.44;2.79
+hdfs;xoa 1% cu nhat ms;150.2;150.9;1.03

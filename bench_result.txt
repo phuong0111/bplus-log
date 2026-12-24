@@ -1,0 +1,55 @@
+N=1000000 ban ghi, tu 2026-11-01 00:00:00 den 2026-11-07 23:59:58
+
+## B1. Xay dung chi muc (bac 128)
+phuong_an,thoi_gian_ms,chieu_cao,so_la,lap_day_la_pct,tep_idx_MB
+chen_theo_thu_tu_tep,72.5747,3,7100,50.3986,30.2969
+chen_thu_tu_ngau_nhien,377.406,3,5106,70.0803,22.332
+bulk_load_ke_ca_sap_xep,179.158,3,3579,99.9804,16.2266
+std::multimap_ngau_nhien,812.889,,,,
+
+## B2. Dem so su kien trong khoang - thoi gian trung binh moi truy van (micro giay)
+khoang,so_ban_ghi_tb,bpt_dem_tang_cuong,bpt_duyet_la,multimap_distance
+1_phut,98,0.937305,0.439435,3.74128
+1_gio,5956,0.99075,5.66621,41.7185
+1_ngay,142740,1.8147,145.717,836.264
+7_ngay,1000000,0.2114,764.171,4931.41
+
+## B3. Lay danh sach su kien trong khoang - micro giay / truy van
+khoang,so_ban_ghi_tb,bpt_range,multimap_iterate
+1_phut,99,1.3424,2.05837
+1_gio,5963,27.7153,45.2635
+1_ngay,143850,619.491,881.746
+
+## B4. Phan trang (50 dong/trang) trong cua so 7 ngay - micro giay / trang
+trang_so,bpt_kth,bpt_bo_qua_tuan_tu
+1,0.55083,0.092925
+100,3.37432,15.3351
+1000,4.45741,212.321
+10000,2.25575,2307.44
+19999,5.30954,4341.38
+
+## B5. So trang 4 KB doc tu tep chi muc (DiskIndex, bac 128, bulk-load)
+tong_so_trang_tep,4154
+truy_van,so_ban_ghi_tb,trang_doc_tb
+tim_1_giay,1,3.325
+liet_ke_1_phut,102,4.42
+liet_ke_1_gio,5899,28.38
+dem_1_gio,6146,6
+dem_1_ngay,143657,6
+dem_7_ngay,1000000,6
+quet_tuan_tu_tep_.dat_(khong_chi_muc),1000000,31250
+
+## B6. Anh huong cua bac m (N ban ghi, chen thu tu ngau nhien)
+bac,chieu_cao,chen_ms,dem_1_gio_us,liet_ke_1_gio_us
+4,12,1690.67,2.76473,150.998
+8,8,1180.21,2.1098,113.052
+16,6,530.721,0.922841,66.6834
+32,5,492.456,0.974235,60.7737
+64,4,448.95,0.879597,43.7122
+128,3,401.866,0.784567,31.8762
+205,3,376.718,0.824314,28.4936
+
+## B7. Gom khoa trung lap bang posting list vs khoa ghep (ts, so thu tu)
+phuong_an,so_khoa_o_la,so_la,chieu_cao,tep_idx_MB
+posting_list,454444,3579,3,16.2266
+khoa_ghep,1000000,7875,3,31.0117

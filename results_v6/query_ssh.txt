@@ -1,0 +1,56 @@
+## ssh, 802191 ban ghi, 4738 term
+
+# tep,MB
+.idx,10.6914
+.kidx,14.5508
+.tidx,41.2852
+.sfx,0.71875
+.terms,0.0898438
+.dat,24.481
+.msg,58.7868
+
+# truy_van,so_khop_tb,cu_ban_ghi,cu_thong_diep,cu_trang_chi_muc,cu_trang_du_lieu,cu_ms,moi_ban_ghi,moi_thong_diep,moi_trang_chi_muc,moi_trang_du_lieu,moi_ms,luon_gop_ban_ghi,luon_gop_thong_diep,luon_gop_trang_chi_muc,luon_gop_trang_du_lieu,luon_gop_ms,luon_kiem_tra_ban_ghi,luon_kiem_tra_thong_diep,luon_kiem_tra_trang_chi_muc,luon_kiem_tra_trang_du_lieu,luon_kiem_tra_ms,cu/moi,cach_chon_o_cua_so_cuoi
+find event=accepted (toan bo),182,802191,0,2732,7279,60.496000,0,0,16,0,0.030000,0,0,16,0,0.030000,0,0,16,0,0.030000,2016.53,duyet event=accepted
+find event=failed user=root (1 gio),2121.45,4988,0,38,47,0.397450,0,0,44,0,0.063950,0,0,44,0,0.062150,2121,0,31,46,0.274750,6.21501,bat dau tu user=root (2320 ung vien); gop event=failed
+find event=failed user=admin (1 ngay),422.1,80495,0,271,747,5.599350,22,0,160,8,0.174300,0,0,184,0,0.186450,570,0,25,84,0.186650,32.1248,bat dau tu user=admin (267 ung vien); gop event=failed
+find ip=5.* word=password (1 ngay),91.35,60287,301,302,857,4.371300,301,301,130,40,0.281450,301,301,130,40,0.284800,301,301,130,40,0.280450,15.5314,bat dau tu ip=5.* (213 ung vien); kiem tra tren ban ghi: word=password
+count text=POSSIBLE BREAK-IN ATTEMPT (1 ngay),1126.8,58943,58943,222,1483,36.050450,1126,1126,59,404,1.182950,1126,1126,59,404,1.196050,1126,1126,35,404,1.169400,30.475,bat dau tu word=possible (184 ung vien); gop word=break-in; gop word=attempt; kiem tra tren ban ghi: text=POSSIBLE BREAK-IN ATTEMPT
+count word=preauth level>=ERROR (1 ngay),113,81367,113,289,676,3.625700,113,113,25,62,0.131800,113,113,25,62,0.130050,113,113,25,62,0.131300,27.5091,bat dau tu chi muc (nguon  muc  thoi gian) (122 ung vien); kiem tra tren ban ghi: word=preauth
+hist event=failed (toan bo),345063,802191,0,2732,7280,72.803000,0,0,1461,0,0.460000,0,0,1461,0,0.455000,0,0,1461,0,0.506000,158.267,dem theo khung tren event=failed
+top ip event=failed (toan bo),1010,802191,0,2720,7288,48.171000,345063,0,1640,7280,34.362000,345063,0,1640,7280,34.025000,345063,0,1640,7280,34.062000,1.40187,bat dau tu event=failed (345063 ung vien); doc truong ip cua 345063 ban ghi khop
+top user (toan bo),1752,802191,0,2720,7288,45.467000,0,0,1574,0,0.482000,0,0,1574,0,0.480000,0,0,1574,0,0.487000,94.3299,quet doan khoa cua truong user
+find ip=*62.140* (toan bo),32953,802191,0,2747,7280,58.970000,0,0,155,0,0.553000,0,0,155,0,0.555000,0,0,155,0,0.562000,106.637,bat dau tu ip=*62.140* (32953 ung vien)
+count user=*dmi* (toan bo),11733,802191,0,3000,7280,61.627000,0,0,536,0,0.413000,0,0,536,0,0.426000,0,0,536,0,0.409000,149.218,bat dau tu user=*dmi* (11733 ung vien)
+count word=*xceptio* (1 ngay),8.4,87414,87414,322,2176,24.050300,0,0,69,0,0.025250,0,0,69,0,0.025000,0,0,69,0,0.025050,952.487,bat dau tu word=*xceptio* (9 ung vien)
+count text=*entication fail* (1 ngay),23957.2,82296,82296,297,2052,21.882900,82296,82296,297,2052,21.996950,82296,82296,297,2052,21.592650,82296,82296,297,2052,21.498850,0.994815,bat dau tu chi muc thoi gian (123247 ung vien); kiem tra tren ban ghi: text=*entication fail*
+so_truy_van_cach_moi_cham_hon_cach_cu,0
+so_truy_van_chon_cham_hon_1.5_lan_cach_tot_nhat,0
+
+# gom_nhom_toan_bo_ge_INFO,so_o,moi_o_mot_countRange_trang,ms,quet_mot_lan_trang,ms,tu_chon_trang,ms
+1_phut,26682,737070,76.379000,3378,5.550000,3378,5.472000
+1_gio,1292,12318,1.238000,3378,4.165000,3378,4.182000
+1_ngay,73,546,0.056000,3378,4.179000,391,0.041000
+
+# tra_tu_dien_tren_dia,us,so_lan_doc
+tb_2000_term,5.1355,2
+
+# 1000_lan_dem_ip_bat_ky,us_moi_truy_van,trang_moi_truy_van,ty_le_lay_tu_bo_dem
+bo_dem_0_trang_moi_tep,44.231,18,0
+bo_dem_64_trang_moi_tep,29.856,18,0.956278
+bo_dem_2048_trang_moi_tep,28.276,18,1
+
+# phan_tich_mot_cau_SQL_us,1.52
+
+# trang_50_dong,kth_tung_dong_us,tim_mot_lan_roi_di_theo_la_us
+trang_1,0.3,0.05
+trang_1000,2.905,0.13
+trang_10000,1.445,0.08
+
+# buoc_sap_xep_truoc_bulk_load,dau_vao_da_co_thu_tu,luon_sap_xep_ms,kiem_tra_truoc_ms
+thoi_gian,khong,9.227,9.276
+
+# them_mot_gia_tri_truong_moi_us,chi_tu_dien,0.25755,them_cay_hau_to,5.35635
+
+# cap_nhat_trong_RAM,hai_cay_cu,them_cay_term
+chen_us_moi_ban_ghi,0.6691,1.89025
+xoa_1pct_cu_nhat_ms(8019 ban ghi),1.582,15.5

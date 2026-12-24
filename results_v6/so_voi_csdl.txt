@@ -1,0 +1,27 @@
+# logidx so voi PostgreSQL 16.15 va SQLite 3.47, cung may (Apple M2 Max), cung du lieu, mot luong
+# Trung vi cua 5 lan chay sau 1 lan lam nong, tinh bang ms; tep da nam trong bo dem. Moi dong: cac he thong cho cung ket qua.
+# PostgreSQL: thoi gian lap ke hoach + thuc hien o may chu (bo nho dung chung 6 GB). SQLite: trong tien trinh. logidx: so ma chuong trinh in ra.
+# Luoc do: source(id, name), log(id, ts, source_id, level, msg), term(id, name, value), log_term(term_id, ts, log_id)
+# Chi muc: log(ts); log(source_id, level, ts); khoa chinh log_term(term_id, ts, log_id); log_term(log_id); chi muc toan van tren msg
+# (*) co chi muc trigram; (**) quet toan bo
+bo;truy van;logidx;postgresql;sqlite
+ssh;Dem 1 ngay;0.039;0.348;0.131
+ssh;Dem root dang nhap sai, 1 ngay;0.139;0.46;0.36
+ssh;Dang nhap sai theo gio, toan bo;3.402;103;41
+ssh;Top 5 IP dang nhap sai, toan bo;38.050;350;227
+ssh;Dem cum POSSIBLE BREAK-IN ATTEMPT;22.054;83.8;7.6
+ssh;Dem chuoi con 'uthentication fail' (*);222.938;124;317
+ssh;Dem chuoi con 'marryald' (*);0.068;0.09;0.20
+hdfs;Dem 1 gio (2008-11-10 13:00 - 13:59);0.037;3.2;1.5
+hdfs;Lich su mot khoi (19 dong);0.368;0.085;0.014
+hdfs;Dem mot IP, 1 gio;0.080;0.085;0.019
+hdfs;Dem khoi blk_8846*;0.125;0.17;0.08
+hdfs;Dem >= WARN co tu exception, 1 gio;1.980;293;91
+hdfs;Dem cum Got exception while serving, 1 gio;53.468;313;114
+hdfs;Mot IP theo gio, toan bo;0.433;11;4.2
+hdfs;Top 5 IP khi >= WARN, toan bo;57.761;1221;1462
+hdfs;Dem chuoi con '8846' trong thong diep, toan bo (**);3708.400;1564;1645
+# dung luong (MB, du lieu + chi muc) va thoi gian nap (s; hai CSDL nap cung luc, qua mot chuong trinh Python nen chi la gan dung)
+ssh;Dung luong;150.6;303;173
+hdfs;Dung luong;2081.4;4521;2779
+hdfs;Nap va lap chi muc (s);33.31;119;100
