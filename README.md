@@ -32,7 +32,11 @@ Trang tự mở trong trình duyệt. `db` là thư mục cơ sở dữ liệu, 
 Tùy chọn: `--port` (mặc định 8710), `--no-browser`.
 
 ### 3. Tạo bảng từ tệp log
-Gõ câu lệnh sau rồi bấm **Chạy** (hoặc Ctrl + Enter). Cột trái hiện bảng mới, các cột và khoảng thời gian của nó.
+Gõ câu lệnh sau rồi bấm **Chạy** (hoặc Ctrl + Enter):
+
+    CREATE TABLE logs FROM 'logs.txt'
+
+Cột trái hiện bảng mới, các cột và khoảng thời gian của nó.
 
 ![Tạo bảng logs từ tệp logs.txt](docs/images/gui-tao-bang.png)
 
@@ -50,6 +54,10 @@ là bốn giờ có đợt dò mật khẩu. Câu SQL đã dùng nằm dưới m
 ![Số lỗi theo giờ và theo nguồn](docs/images/gui-bieu-do.png)
 
 ### 6. Thay đổi dữ liệu
+Ví dụ xóa mọi dòng trước ngày 02/11:
+
+    DELETE FROM logs WHERE time < '2026-11-02'
+
 `DELETE` và `SAVE` chỉ chạy sau khi xác nhận. Thay đổi nằm trong RAM cho đến `SAVE`; trang và Ctrl-C đều nhắc khi còn thay đổi chưa lưu.
 
 ![Hộp xác nhận trước khi xóa](docs/images/gui-xac-nhan.png)
