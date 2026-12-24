@@ -21,6 +21,13 @@ sys.dont_write_bytecode = True
 import gui  # noqa: E402
 
 EXE = ''
+# Windows khong gui duoc Ctrl-C bang send_signal: phai gan vao cua so lenh cua tien trinh do
+SEND_CTRL_C = '''
+import ctypes, sys
+k = ctypes.windll.kernel32
+k.FreeConsole()
+sys.exit(not (k.AttachConsole(int(sys.argv[1])) and k.SetConsoleCtrlHandler(None, 1) and k.GenerateConsoleCtrlEvent(0, 0)))
+'''
 NASTY = '<img src=x onerror=alert(1)> | "quote" \\ back'
 
 
@@ -57,7 +64,8 @@ class Web(unittest.TestCase):
     def start(self):
         self.p = subprocess.Popen([sys.executable, '-B', os.path.join(HERE, 'gui.py'), EXE, self.db, '--port', '0', '--no-browser'],
                                   stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, encoding='utf-8',
-                                  env={**os.environ, 'PYTHONIOENCODING': 'utf-8'})
+                                  env={**os.environ, 'PYTHONIOENCODING': 'utf-8'},
+                                  creationflags=subprocess.CREATE_NO_WINDOW if os.name == 'nt' else 0)
         m = re.search(r'127\.0\.0\.1:(\d+)/\?key=(\S+)', self.p.stdout.readline())
         self.port, self.key = int(m.group(1)), m.group(2)
 
@@ -66,7 +74,25 @@ class Web(unittest.TestCase):
             self.p.terminate()
         self.p.wait(10)
         self.p.stdout.close()
+        for _ in range(50):  # Windows khong xoa duoc tep khi logidx chua kip dung
+            try:
+                return self.tmp.cleanup()
+            except PermissionError:
+                time.sleep(0.1)
         self.tmp.cleanup()
+
+    def ctrl_c(self):
+        if os.name == 'nt':
+            subprocess.run([sys.executable, '-c', SEND_CTRL_C, str(self.p.pid)], check=True)
+        else:
+            self.p.send_signal(signal.SIGINT)
+
+    def children(self):
+        find = ['pgrep', '-P', str(self.p.pid)]
+        if os.name == 'nt':
+            find = ['powershell', '-NoProfile', '-Command',
+                    f'Get-CimInstance Win32_Process -Filter "ParentProcessId={self.p.pid} AND Name=\'logidx.exe\'" | % ProcessId']
+        return [int(x) for x in subprocess.run(find, capture_output=True, text=True).stdout.split()]
 
     def http(self, method, path, body=None, **headers):
         c = http.client.HTTPConnection('127.0.0.1', self.port, timeout=30)
@@ -150,9 +176,9 @@ class Web(unittest.TestCase):
 
     def test_logidx_restart_is_reported(self):
         self.sql("INSERT INTO a VALUES ('2026-11-05', 'INFO', 's', 'm')")
-        children = subprocess.run(['pgrep', '-P', str(self.p.pid)], capture_output=True, text=True).stdout.split()
+        children = self.children()
         self.assertEqual(len(children), 1)
-        os.kill(int(children[0]), signal.SIGKILL)
+        os.kill(children[0], signal.SIGTERM if os.name == 'nt' else signal.SIGKILL)
         r = self.sql('SHOW TABLES')
         self.assertIn('bảng a đã mất', r['error'])
         self.assertEqual(r['unsaved'], '')
@@ -165,7 +191,7 @@ class Web(unittest.TestCase):
         t = threading.Thread(target=lambda: answers.append(self.sql(text)))
         t.start()
         time.sleep(0.3)
-        self.p.send_signal(signal.SIGINT)
+        self.ctrl_c()
         t.join()
         self.assertEqual(answers[0]['results'][-1]['unsaved'], 'a')
         said = ''
@@ -176,16 +202,16 @@ class Web(unittest.TestCase):
     def test_ctrl_c_warns_about_unsaved_changes(self):
         self.sql("INSERT INTO a VALUES ('2026-11-05', 'INFO', 's', 'm')")
         self.p.stdout.readline()  # dong "Nhan Ctrl-C de dung"
-        self.p.send_signal(signal.SIGINT)
+        self.ctrl_c()
         self.assertEqual(self.p.stdout.readline(), '\n')
         self.assertIn('chưa lưu', self.p.stdout.readline())
         self.assertEqual(self.rows('SELECT COUNT(*) FROM a'), [['1503']])  # van phuc vu, thay doi con nguyen
         self.sql('SAVE', confirm=True)
         self.sql("INSERT INTO a VALUES ('2026-11-05', 'INFO', 's', 'm')")
-        self.p.send_signal(signal.SIGINT)  # thay doi moi sau khi luu: phai nhac lai
+        self.ctrl_c()  # thay doi moi sau khi luu: phai nhac lai
         self.assertEqual(self.p.stdout.readline(), '\n')
         self.assertIn('chưa lưu', self.p.stdout.readline())
-        self.p.send_signal(signal.SIGINT)
+        self.ctrl_c()
         self.assertEqual(self.p.wait(10), 0)
 
 
@@ -194,4 +220,7 @@ if __name__ == '__main__':
         sys.exit(__doc__)
     EXE = os.path.abspath(sys.argv.pop(1))
     signal.signal(signal.SIGINT, signal.default_int_handler)  # chay nen thi shell bo qua Ctrl-C, va gui.py se thua ke dieu do
+    if os.name == 'nt':
+        import ctypes
+        ctypes.windll.kernel32.SetConsoleCtrlHandler(None, 0)  # nhu tren
     unittest.main()

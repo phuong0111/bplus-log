@@ -185,6 +185,8 @@ def main():
     a.add_argument('--no-browser', action='store_true', help='không tự mở trình duyệt')
     a = a.parse_args()
     exe = os.path.abspath(a.exe)
+    if os.name == 'nt' and not os.path.isfile(exe):
+        exe += '.exe'  # g++ tren Windows tao logidx.exe
     if not os.path.isfile(exe):
         sys.exit(f'Không có {a.exe}, hãy biên dịch: g++ -std=c++17 -O2 main.cpp -o logidx')
     try:
@@ -210,7 +212,9 @@ def main():
         try:
             if engine.lock.locked():
                 print('\nĐang chờ câu lệnh chạy xong; nhấn Ctrl-C lần nữa để dừng ngay.', flush=True)
-            engine.lock.acquire()  # cau lenh dang chay co the dang sua du lieu; khi dung thi giu khoa luon
+            # Cau lenh dang chay co the dang sua du lieu; khi dung thi giu khoa luon. Cho tung doan vi tren Windows Ctrl-C khong ngat duoc acquire()
+            while not engine.lock.acquire(timeout=0.5):
+                pass
         except KeyboardInterrupt:
             break
         if not engine.unsaved or engine.warned:

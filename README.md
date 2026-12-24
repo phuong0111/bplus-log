@@ -16,7 +16,7 @@ Mục lục: [Bắt đầu nhanh](#bắt-đầu-nhanh) · [SQL](#sql) · [Dòng 
 [Cách hoạt động](#cách-hoạt-động) · [Kiểm thử](#kiểm-thử) · [Kết quả đo](#kết-quả-đo) · [Các tệp](#các-tệp)
 
 ## Bắt đầu nhanh
-Cần trình biên dịch C++17 và Python 3.9 trở lên (chỉ cho giao diện, không phải cài thêm gói nào). Đã chạy trên macOS với g++ 14.2.
+Cần trình biên dịch C++17 và Python 3.9 trở lên (chỉ cho giao diện, không phải cài thêm gói nào). Đã chạy thử trên macOS và Windows; dùng Windows thì đọc thêm mục [Trên Windows](#trên-windows).
 
 ### 1. Biên dịch và tạo dữ liệu mẫu
     g++ -std=c++17 -O2 main.cpp -o logidx
@@ -66,6 +66,19 @@ Cần biết khi dùng giao diện:
 - Câu `SELECT` không có `LIMIT` chỉ lấy 1.000 dòng đầu và trang có ghi rõ; nhiều nhất là `LIMIT 10000`.
 - Đừng mở cùng một cơ sở dữ liệu bằng hai chương trình khi có ghi: bản `SAVE` sau sẽ đè lên bản trước.
 - Máy chủ chỉ nhận yêu cầu từ chính máy này và phải có khóa trong địa chỉ; khóa đổi sau mỗi lần chạy.
+
+### Trên Windows
+Cài [Python](https://www.python.org/downloads/), g++ (bản MinGW-w64, ví dụ qua [MSYS2](https://www.msys2.org/)) và [Git cho Windows](https://git-scm.com/download/win). Mở
+**Git Bash** trong thư mục này rồi gõ các lệnh như trong hướng dẫn, chỉ thay `python3` bằng `python`:
+
+    g++ -std=c++17 -O2 main.cpp -o logidx
+    ./logidx gen 200000 logs.txt 7 42
+    python tools/gui.py ./logidx db
+
+- Các lệnh trên cũng chạy được trong PowerShell. Riêng bước chuyển đổi log thực (`convert.py ... > tệp`) nên chạy trong Git Bash, vì
+  PowerShell 5.1 có sẵn trong Windows ghi tệp bằng bảng mã UTF-16 mà `logidx` không đọc được.
+- Nếu máy báo thiếu tệp `.dll` khi chạy `logidx`, hãy biên dịch lại với `-static`.
+- Dùng Visual Studio: mở "x64 Native Tools Command Prompt" và chạy `cl /std:c++17 /O2 /EHsc main.cpp /Fe:logidx.exe`.
 
 ## SQL
 Không cần trình duyệt: `./logidx sql <thư mục>` nhận từng câu lệnh kết thúc bằng `;`, hoặc chạy cả loạt câu trong tham số thứ ba.
