@@ -449,6 +449,7 @@ Chạy lại phép đo trên log thực:
 | `bench*.cpp` | đo hiệu năng: `bench` và `bench_filter` trên dữ liệu giả lập; `bench_real`, `bench_query`, `bench_struct` trên log thực |
 | `tools/convert.py`, `tools/check_real.py` | chuyển đổi log thực; đối chiếu với log gốc |
 | `tools/gui.py`, `tools/gui.html`, `tools/test_gui.py` | giao diện trình duyệt và kiểm thử của nó |
+| [`docs/Bao_cao_CTDL_Cay_B+_v6.docx`](docs/Bao_cao_CTDL_Cay_B%2B_v6.docx) | báo cáo môn học |
 
 Kết quả đo nằm ở hai nơi, trên hai máy khác nhau nên không so sánh trực tiếp với nhau:
 - `results_v6/`: phiên bản hiện tại, Apple M2 Max. `query_*`, `res_*`, `struct_*` là kết quả của ba chương trình đo; `check_*` là đối chiếu với log gốc;
