@@ -122,6 +122,19 @@ class Web(unittest.TestCase):
         self.assertEqual(self.rows('SELECT DAY(time), COUNT(*) FROM a GROUP BY DAY(time)')[3], ['2026-11-04', '2'])
         self.assertEqual(len(self.sql('SHOW TABLES; SELECT COUNT(*)\nFROM a;')['results']), 2)
 
+    def test_statements_of_the_filter_bar(self):
+        self.sql("INSERT INTO a VALUES ('2026-11-05', 'INFO', 'web', 'it''s 5% done; SAVE', 'user=o''brien; SAVE', 'ip=1.1.1.1', 'ip=2.2.2.2')")
+        for where, n in (("time >= '2026-11-04 00:00' AND time <= '2026-11-04 00:00:01'", 2),  # o chon thoi gian bo giay khi giay bang 0
+                         ("level >= 'WARN' AND source = 'web'", 2), ("user = 'o''brien; SAVE'", 1),
+                         ("ip = '1.1.1.1' AND ip = '2.2.2.2'", 1), ("ip LIKE '%<b>%' AND msg LIKE '%<IMG%'", 1), ("msg LIKE '%it''s 5% done; S%'", 1),
+                         ("time >= '2026-11-05' AND time <= '2026-11-04'", 0)):
+            for select, tail in (('time, level, source, ip, user, msg', 'ORDER BY time DESC LIMIT 100'), ('time', 'ORDER BY time LIMIT 100')):
+                r = self.sql(f'SELECT {select} FROM a WHERE {where} {tail}', single=True)['results'][0]
+                self.assertEqual((r['error'], len(r['rows'])), ('', n), where)
+            self.assertEqual(self.sql(f'SELECT COUNT(*) FROM a WHERE {where}', single=True)['results'][0]['rows'], [[str(n)]], where)
+            r = self.sql(f'SELECT ip, COUNT(*) FROM a WHERE {where} GROUP BY ip ORDER BY COUNT(*) DESC LIMIT 10', single=True)['results'][0]
+            self.assertEqual(r['error'], '', where)
+
     def test_errors_do_not_stop_the_page(self):
         r = self.sql('SELECT x FROM a; SELECT COUNT(*) FROM a')['results']
         self.assertEqual(len(r), 1)  # dung o cau sai

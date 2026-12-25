@@ -12,27 +12,107 @@ Chương trình làm được:
 - thêm dòng mới, xóa dòng cũ theo thời hạn, lưu an toàn khi bị ngắt giữa chừng;
 - cho biết đã dùng chỉ mục nào và đọc bao nhiêu trang (`EXPLAIN`).
 
-Mục lục: [Bắt đầu nhanh](#bắt-đầu-nhanh) · [SQL](#sql) · [Dòng lệnh](#dòng-lệnh) · [Dữ liệu thực](#dữ-liệu-thực) ·
+Mục lục: [Cài đặt](#cài-đặt) · [Tải dữ liệu](#tải-dữ-liệu) · [Sử dụng](#sử-dụng) · [SQL](#sql) · [Dòng lệnh](#dòng-lệnh) · [Các bộ dữ liệu](#các-bộ-dữ-liệu) ·
 [Cách hoạt động](#cách-hoạt-động) · [Kiểm thử](#kiểm-thử) · [Kết quả đo](#kết-quả-đo) · [Các tệp](#các-tệp)
 
-## Bắt đầu nhanh
-Cần trình biên dịch C++17 và Python 3.9 trở lên (chỉ cho giao diện, không phải cài thêm gói nào). Đã chạy thử trên macOS và Windows; dùng Windows thì đọc thêm mục [Trên Windows](#trên-windows).
+## Cài đặt
+Cần trình biên dịch C++17, Git và Python 3.9 trở lên. Python chỉ dùng cho giao diện và bước chuyển đổi log, không phải cài thêm gói nào.
 
-### 1. Biên dịch và tạo dữ liệu mẫu
+### 1. Cài công cụ
+
+| Hệ điều hành | Cách cài |
+|---|---|
+| macOS | `xcode-select --install` |
+| Ubuntu, Debian | `sudo apt install g++ git python3 curl unzip` |
+| Windows | [Git cho Windows](https://git-scm.com/download/win), [Python](https://www.python.org/downloads/) và g++ (bản MinGW-w64, ví dụ qua [MSYS2](https://www.msys2.org/)) |
+
+Trên Windows, gõ mọi lệnh trong tài liệu này bằng **Git Bash** và thay `python3` bằng `python`. Giao diện đã chạy thử trên macOS và Windows.
+
+### 2. Tải mã nguồn và biên dịch
+    git clone https://github.com/phuong0111/bplus-log.git
+    cd bplus-log
     g++ -std=c++17 -O2 main.cpp -o logidx
+
+Kiểm tra: `./logidx demo` in ra các bước xây một cây B+ nhỏ. Các lệnh từ đây về sau đều gõ trong thư mục `bplus-log`.
+
+<details>
+<summary>Khi gặp vấn đề trên Windows</summary>
+
+- Các lệnh cũng chạy được trong PowerShell. Riêng bước chuyển đổi log thực (`convert.py ... > tệp`) nên chạy trong Git Bash, vì
+  PowerShell 5.1 có sẵn trong Windows ghi tệp bằng bảng mã UTF-16 mà `logidx` không đọc được.
+- Nếu máy báo thiếu tệp `.dll` khi chạy `logidx`, hãy biên dịch lại với `-static`.
+- Dùng Visual Studio: mở "x64 Native Tools Command Prompt" và chạy `cl /std:c++17 /O2 /EHsc main.cpp /Fe:logidx.exe`.
+
+</details>
+
+## Tải dữ liệu
+### Dữ liệu mẫu (không cần tải)
     ./logidx gen 200000 logs.txt 7 42
 
 Lệnh `gen` sinh 200.000 dòng log giả lập trong 7 ngày (từ 01 đến 07/11/2026), có vài đợt dò mật khẩu SSH. Số 42 là hạt giống: dùng cùng số thì được
-cùng dữ liệu như trong các ảnh dưới đây.
+cùng dữ liệu như trong các ảnh dưới đây. Chỉ cần tệp này là làm được phần [Sử dụng](#sử-dụng).
 
-### 2. Mở giao diện
+### Dữ liệu thực
+Bốn bộ log công khai, để ngoài thư mục mã nguồn, trong `../datasets`. Nên bắt đầu với OpenSSH vì nhỏ nhất.
+
+| Bộ | Số bản ghi | Tải về | Chỗ trống cần có | Nguồn |
+|---|---|---|---|---|
+| OpenSSH | 802.191 | 5 MB | 0,4 GB | [Loghub](https://zenodo.org/records/8196385) |
+| NASA-HTTP | 3.461.580 | 37 MB | 1,5 GB | [Internet Traffic Archive](https://ita.ee.lbl.gov/html/contrib/NASA-HTTP.html) |
+| BGL | 4.747.647 | 57 MB | 2 GB | [Loghub](https://zenodo.org/records/8196385) |
+| HDFS | 11.175.629 | 187 MB | 6 GB | [Loghub](https://zenodo.org/records/8196385) |
+
+Mỗi bộ gồm ba bước: tải và giải nén, chuyển về định dạng chung, lập chỉ mục.
+
+**OpenSSH**
+
+    mkdir -p ../datasets/ssh
+    curl -fL -o ../datasets/ssh/SSH.tar.gz "https://zenodo.org/records/8196385/files/SSH.tar.gz?download=1"
+    tar -xzf ../datasets/ssh/SSH.tar.gz -C ../datasets/ssh
+    python3 tools/convert.py ssh ../datasets/ssh/SSH.log > ../datasets/ssh/ssh.txt
+    ./logidx build ../datasets/ssh/ssh.txt ../datasets/ssh/ssh 128 bulk
+
+**NASA-HTTP** (không cần giải nén)
+
+    mkdir -p ../datasets/nasa
+    curl -fL -o ../datasets/nasa/NASA_access_log_Jul95.gz https://ita.ee.lbl.gov/traces/NASA_access_log_Jul95.gz
+    curl -fL -o ../datasets/nasa/NASA_access_log_Aug95.gz https://ita.ee.lbl.gov/traces/NASA_access_log_Aug95.gz
+    python3 tools/convert.py nasa ../datasets/nasa/NASA_access_log_Jul95.gz ../datasets/nasa/NASA_access_log_Aug95.gz > ../datasets/nasa/nasa.txt
+    ./logidx build ../datasets/nasa/nasa.txt ../datasets/nasa/nasa 128 bulk
+
+**BGL**
+
+    mkdir -p ../datasets/bgl
+    curl -fL -o ../datasets/bgl/BGL.zip "https://zenodo.org/records/8196385/files/BGL.zip?download=1"
+    unzip ../datasets/bgl/BGL.zip BGL.log -d ../datasets/bgl
+    python3 tools/convert.py bgl ../datasets/bgl/BGL.log > ../datasets/bgl/bgl.txt
+    ./logidx build ../datasets/bgl/bgl.txt ../datasets/bgl/bgl 128 bulk
+
+**HDFS**
+
+    mkdir -p ../datasets/hdfs
+    curl -fL -o ../datasets/hdfs/HDFS_v1.zip "https://zenodo.org/records/8196385/files/HDFS_v1.zip?download=1"
+    unzip ../datasets/hdfs/HDFS_v1.zip HDFS.log -d ../datasets/hdfs
+    python3 tools/convert.py hdfs ../datasets/hdfs/HDFS.log > ../datasets/hdfs/hdfs.txt
+    ./logidx build ../datasets/hdfs/hdfs.txt ../datasets/hdfs/hdfs 128 bulk
+
+Đưa một bộ vào giao diện (làm trước khi mở giao diện, hoặc gõ câu `CREATE TABLE` trong tab **SQL**):
+
+    ./logidx sql db "CREATE TABLE ssh FROM '../datasets/ssh/ssh'"
+
+Bảng dùng luôn chỉ mục vừa lập, nên đừng xóa hay chuyển `../datasets`. Các trường của từng bộ và ví dụ truy vấn nằm ở mục [Các bộ dữ liệu](#các-bộ-dữ-liệu).
+
+## Sử dụng
+Phần này dùng tệp `logs.txt` đã sinh ở mục [Dữ liệu mẫu](#dữ-liệu-mẫu-không-cần-tải).
+
+### 1. Mở giao diện
     python3 tools/gui.py ./logidx db
 
 Trang tự mở trong trình duyệt. `db` là thư mục cơ sở dữ liệu, được tạo khi có bảng đầu tiên. Nhấn Ctrl-C trong cửa sổ lệnh để dừng.
 Tùy chọn: `--port` (mặc định 8710), `--no-browser`.
 
-### 3. Tạo bảng từ tệp log
-Gõ câu lệnh sau rồi bấm **Chạy** (hoặc Ctrl + Enter):
+### 2. Tạo bảng từ tệp log
+Bấm **Thêm bảng từ tệp log** ở cột trái. Trang chuyển sang tab **SQL**; sửa câu lệnh mẫu thành câu sau rồi bấm **Chạy** (hoặc Ctrl + Enter):
 
     CREATE TABLE logs FROM 'logs.txt'
 
@@ -40,21 +120,31 @@ Cột trái hiện bảng mới, các cột và khoảng thời gian của nó.
 
 ![Tạo bảng logs từ tệp logs.txt](docs/images/gui-tao-bang.png)
 
-### 4. Truy vấn
-Viết SQL hoặc bấm một câu ví dụ. Có thể chạy nhiều câu một lần, cách nhau bằng dấu `;`.
+### 3. Lọc bản ghi
+Tab **Bản ghi** hiện các dòng mới nhất của bảng. Lọc bằng các ô phía trên, không cần viết SQL; các bộ lọc nối với nhau bằng AND:
+- khoảng thời gian (giờ UTC), mức độ, nguồn, và chuỗi có trong thông điệp;
+- **Thêm bộ lọc**: trường riêng của log (`ip`, `user`, `block`...), bằng hoặc chứa một giá trị. Trang gợi ý 10 giá trị nhiều nhất trong các dòng đang lọc;
+- bấm vào một giá trị trong bảng để chỉ giữ các dòng có giá trị đó.
 
-![Hai câu truy vấn và kết quả](docs/images/gui-truy-van.png)
+![Lọc bảng logs theo mức độ và thông điệp](docs/images/gui-loc.png)
 
-Các ảnh từ bước này có thêm bảng `ssh` là dữ liệu thực, xem mục [Dữ liệu thực](#dữ-liệu-thực).
+Câu SQL tương ứng nằm dưới bảng; **Mở bằng SQL** chuyển nó sang tab **SQL** để sửa tiếp. Trong bộ lọc "chứa", `%` và `_` là ký tự đại diện như trong `LIKE`.
 
-### 5. Xem biểu đồ
-Tab **Biểu đồ** vẽ số bản ghi theo giờ hoặc theo ngày và các giá trị nhiều nhất của một cột. Ô điều kiện nhận phần sau `WHERE`. Bốn đỉnh trong ảnh
-là bốn giờ có đợt dò mật khẩu. Câu SQL đã dùng nằm dưới mỗi biểu đồ.
+Các ảnh từ bước này có thêm bảng `ssh` là dữ liệu thực, xem mục [Tải dữ liệu](#dữ-liệu-thực).
+
+### 4. Xem biểu đồ
+Tab **Biểu đồ** dùng chung bộ lọc với tab **Bản ghi**, vẽ số bản ghi theo giờ hoặc theo ngày và các giá trị nhiều nhất của một cột. Bấm vào một khung
+thời gian hoặc một giá trị để lọc theo nó. Bốn đỉnh trong ảnh là bốn giờ có đợt dò mật khẩu. Câu SQL đã dùng nằm dưới mỗi biểu đồ.
 
 ![Số lỗi theo giờ và theo nguồn](docs/images/gui-bieu-do.png)
 
+### 5. Viết SQL
+Tab **SQL** nhận mọi câu lệnh ở mục [SQL](#sql), hoặc bấm một câu ví dụ. Có thể chạy nhiều câu một lần, cách nhau bằng dấu `;`.
+
+![Hai câu truy vấn và kết quả](docs/images/gui-truy-van.png)
+
 ### 6. Thay đổi dữ liệu
-Ví dụ xóa mọi dòng trước ngày 02/11:
+Ví dụ xóa mọi dòng trước ngày 02/11, trong tab **SQL**:
 
     DELETE FROM logs WHERE time < '2026-11-02'
 
@@ -63,22 +153,10 @@ Ví dụ xóa mọi dòng trước ngày 02/11:
 ![Hộp xác nhận trước khi xóa](docs/images/gui-xac-nhan.png)
 
 Cần biết khi dùng giao diện:
-- Câu `SELECT` không có `LIMIT` chỉ lấy 1.000 dòng đầu và trang có ghi rõ; nhiều nhất là `LIMIT 10000`.
+- Tab **Bản ghi** hiện 100 dòng, bấm **Hiện thêm** để xem đến 2.000 dòng. Trong tab **SQL**, câu `SELECT` không có `LIMIT` chỉ lấy 1.000 dòng đầu và
+  trang có ghi rõ; nhiều nhất là `LIMIT 10000`.
 - Đừng mở cùng một cơ sở dữ liệu bằng hai chương trình khi có ghi: bản `SAVE` sau sẽ đè lên bản trước.
 - Máy chủ chỉ nhận yêu cầu từ chính máy này và phải có khóa trong địa chỉ; khóa đổi sau mỗi lần chạy.
-
-### Trên Windows
-Cài [Python](https://www.python.org/downloads/), g++ (bản MinGW-w64, ví dụ qua [MSYS2](https://www.msys2.org/)) và [Git cho Windows](https://git-scm.com/download/win). Mở
-**Git Bash** trong thư mục này rồi gõ các lệnh như trong hướng dẫn, chỉ thay `python3` bằng `python`:
-
-    g++ -std=c++17 -O2 main.cpp -o logidx
-    ./logidx gen 200000 logs.txt 7 42
-    python tools/gui.py ./logidx db
-
-- Các lệnh trên cũng chạy được trong PowerShell. Riêng bước chuyển đổi log thực (`convert.py ... > tệp`) nên chạy trong Git Bash, vì
-  PowerShell 5.1 có sẵn trong Windows ghi tệp bằng bảng mã UTF-16 mà `logidx` không đọc được.
-- Nếu máy báo thiếu tệp `.dll` khi chạy `logidx`, hãy biên dịch lại với `-static`.
-- Dùng Visual Studio: mở "x64 Native Tools Command Prompt" và chạy `cl /std:c++17 /O2 /EHsc main.cpp /Fe:logidx.exe`.
 
 ## SQL
 Không cần trình duyệt: `./logidx sql <thư mục>` nhận từng câu lệnh kết thúc bằng `;`, hoặc chạy cả loạt câu trong tham số thứ ba.
@@ -190,22 +268,8 @@ Các lệnh khác:
 
 Thời gian có dạng `YYYY-MM-DD HH:MM:SS` (UTC); trong `shell` viết `YYYY-MM-DDTHH:MM:SS`. Chỉ mục tạo bởi phiên bản cũ phải `build` lại.
 
-## Dữ liệu thực
-Chương trình đã chạy trên bốn bộ log công khai. Dữ liệu không nằm trong kho mã này; tải về tại:
-- BGL, HDFS_v1, OpenSSH (Loghub): https://zenodo.org/records/8196385 (BGL.zip, HDFS_v1.zip, SSH.tar.gz)
-- NASA-HTTP: https://ita.ee.lbl.gov/traces/NASA_access_log_Jul95.gz và https://ita.ee.lbl.gov/traces/NASA_access_log_Aug95.gz
-
-Giải nén ra ngoài thư mục mã nguồn, mỗi bộ một thư mục con trong `../datasets`, rồi chuyển về định dạng chung và lập chỉ mục:
-
-    python3 tools/convert.py bgl  ../datasets/bgl/BGL.log   > ../datasets/bgl/bgl.txt
-    python3 tools/convert.py hdfs ../datasets/hdfs/HDFS.log > ../datasets/hdfs/hdfs.txt
-    python3 tools/convert.py ssh  ../datasets/ssh/SSH.log   > ../datasets/ssh/ssh.txt
-    python3 tools/convert.py nasa ../datasets/nasa/NASA_access_log_Jul95.gz ../datasets/nasa/NASA_access_log_Aug95.gz > ../datasets/nasa/nasa.txt
-    for d in bgl hdfs ssh nasa; do ./logidx build ../datasets/$d/$d.txt ../datasets/$d/$d 128 bulk; done
-
-Gắn một bộ vào cơ sở dữ liệu của giao diện:
-
-    ./logidx sql db "CREATE TABLE ssh FROM '../datasets/ssh/ssh'"
+## Các bộ dữ liệu
+Cách tải và lập chỉ mục nằm ở mục [Tải dữ liệu](#dữ-liệu-thực).
 
 Biểu đồ dưới đây trả lời câu hỏi "ngày nào bị dò mật khẩu nhiều nhất, từ địa chỉ nào":
 
