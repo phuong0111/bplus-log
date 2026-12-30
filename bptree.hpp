@@ -1,4 +1,7 @@
-// bptree.hpp - Cay B+ cho chi muc log theo thoi gian
+// bptree.hpp - Cay B+ bac t cho chi muc log theo thoi gian
+// Dinh nghia (t >= 2): moi nut khac goc co it nhat t-1 khoa, moi nut co nhieu nhat 2t-1 khoa, moi la o cung muc.
+// Nut "day" co dung 2t-1 khoa, nut "toi thieu" co dung t-1 khoa. Chen va xoa chi di MOT luot tu goc xuong la:
+//   chen: gap nut day thi tach truoc khi di tiep;  xoa: gap nut toi thieu thi tang khoa truoc khi di tiep.
 // Mo rong so voi cay B+ co ban:
 //   (1) Khoa trung lap: moi khoa o la mang theo mot danh sach ban ghi (posting list)
 //   (2) Dem / xep hang: moi nut trong luu so ban ghi cua tung cay con
@@ -62,19 +65,19 @@ struct Stats {
 
 class BPlusTree {
 public:
-    explicit BPlusTree(int order = 64) : m(order) {
-        if (m < 3) throw std::invalid_argument("bac cay phai >= 3");
+    explicit BPlusTree(int degree = 64) : t(degree) {
+        if (t < 2) throw std::invalid_argument("bac t cua cay phai >= 2");
         root = new Node(true);
     }
     ~BPlusTree() { freeTree(root); }
     BPlusTree(const BPlusTree&) = delete;
     BPlusTree& operator=(const BPlusTree&) = delete;
 
-    int order() const { return m; }
+    int degree() const { return t; }
     uint64_t size() const { return nrec; }
     uint64_t distinctKeys() const { return nkey; }
     // Uoc luong so trang la trung binh cho moi ban ghi (dung de chon cach truy van)
-    double pagesPerRecord() const { return nrec ? (double)nkey / (m - 1) / nrec : 0; }
+    double pagesPerRecord() const { return nrec ? (double)nkey / maxKeys() / nrec : 0; }
     bool empty() const { return nrec == 0; }
 
     void clear() { freeTree(root); root = new Node(true); nrec = nkey = 0; }
@@ -173,7 +176,7 @@ public:
         return c;
     }
 
-    // Ban ghi thu idx (dem tu 0) theo thu tu thoi gian. O(log n + m).
+    // Ban ghi thu idx (dem tu 0) theo thu tu thoi gian. O(log n + t).
     bool kth(uint64_t idx, Key& key, Val& val) const {
         if (idx >= nrec) return false;
         const Node* x = descendToRank(idx);
@@ -185,29 +188,66 @@ public:
     }
 
     // ------------------------------------------------------------------- chen
+    // Mot luot tu goc xuong la. Nut day tren duong di duoc tach truoc, nen nut cha luon con cho cho khoa phan cach.
     void insert(Key k, Val v) {
-        Split s = insertRec(root, k, v);
-        ++nrec;
-        if (s.right) {  // tach goc -> cay cao them 1 tang
+        if (full(root)) {  // tach goc -> cay cao them 1 tang
             Node* r = new Node(false);
-            r->keys.push_back(s.sep);
-            r->child = {root, s.right};
-            r->cnt = {root->total(), s.right->total()};
+            r->child = {root};
+            r->cnt = {root->total()};
             root = r;
+            splitChild(r, 0);
         }
+        Node* x = root;
+        while (!x->leaf) {
+            size_t i = childIndex(x, k);
+            if (full(x->child[i])) {
+                splitChild(x, i);
+                if (k >= x->keys[i]) ++i;
+            }
+            x->cnt[i] += 1;
+            x = x->child[i];
+        }
+        size_t i = std::lower_bound(x->keys.begin(), x->keys.end(), k) - x->keys.begin();
+        if (i < x->keys.size() && x->keys[i] == k) x->vals[i].push_back(v);  // khoa trung: them vao posting list
+        else {
+            x->keys.insert(x->keys.begin() + i, k);
+            x->vals.insert(x->vals.begin() + i, std::vector<Val>{v});
+            ++nkey;
+        }
+        ++nrec;
     }
 
     // -------------------------------------------------------------------- xoa
     // Xoa moi ban ghi co khoa k. Tra ve so ban ghi da xoa.
+    // Mot luot tu goc xuong la. Nut toi thieu tren duong di duoc tang khoa truoc, nen xoa o la khong lam thieu khoa.
+    // Neu k con la khoa phan cach o nut trong thi thay bang khoa trai cung cua cay con phai.
     size_t erase(Key k) {
-        size_t r = eraseRec(root, k);
-        nrec -= r;
-        if (!root->leaf && root->child.size() == 1) {  // goc chi con 1 con -> cay thap di 1 tang
-            Node* old = root;
-            root = root->child[0];
-            old->child.clear();
-            delete old;
+        std::vector<uint64_t*> path;  // bo dem cua cac cay con tren duong di
+        Key* separator = nullptr;     // khoa phan cach bang k, neu co
+        Node* x = root;
+        while (!x->leaf) {
+            size_t i = childIndex(x, k);
+            if (minimal(x->child[i])) i = growChild(x, i);
+            if (x->keys.empty()) {  // hai con cua goc vua gop lam mot -> cay thap di 1 tang
+                root = x->child[0];
+                x->child.clear();
+                delete x;
+                x = root;
+                continue;
+            }
+            if (i > 0 && x->keys[i - 1] == k) separator = &x->keys[i - 1];
+            path.push_back(&x->cnt[i]);
+            x = x->child[i];
         }
+        size_t i = std::lower_bound(x->keys.begin(), x->keys.end(), k) - x->keys.begin();
+        if (i == x->keys.size() || x->keys[i] != k) return 0;
+        size_t r = x->vals[i].size();
+        x->keys.erase(x->keys.begin() + i);
+        x->vals.erase(x->vals.begin() + i);
+        if (separator) *separator = x->keys[0];  // k la khoa trai cung cua cay con phai, nay la khoa ke tiep
+        for (uint64_t* c : path) *c -= r;
+        --nkey;
+        nrec -= r;
         return r;
     }
 
@@ -237,7 +277,7 @@ public:
             posts.back().push_back(kv.second);
         }
         // B2: tao tang la
-        auto groups = partition(keys.size(), capacity(maxLeafKeys(), minLeafKeys(), fill), minLeafKeys());
+        auto groups = partition(keys.size(), capacity(maxKeys(), minKeys(), fill), minKeys());
         std::vector<Node*> level;
         std::vector<Key> lowKey;  // khoa nho nhat cua moi cay con
         size_t pos = 0;
@@ -255,7 +295,7 @@ public:
         }
         // B3: dung cac tang nut trong tu duoi len
         while (level.size() > 1) {
-            auto gs = partition(level.size(), capacity(m, minChildren(), fill), minChildren());
+            auto gs = partition(level.size(), capacity(maxKeys() + 1, minKeys() + 1, fill), minKeys() + 1);
             std::vector<Node*> up;
             std::vector<Key> upLow;
             size_t p = 0;
@@ -288,7 +328,7 @@ public:
         s.records = nrec;
         size_t used = 0;
         statsRec(root, s, used);
-        s.leafFill = s.leaves ? (double)used / (s.leaves * (double)maxLeafKeys()) : 0;
+        s.leafFill = s.leaves ? (double)used / (s.leaves * (double)maxKeys()) : 0;
         return s;
     }
 
@@ -336,22 +376,24 @@ public:
     static constexpr uint32_t LEAF_ENTRY = 8 + 4 + 8;   // key + count + (2 gia tri | vi tri vung posting) = 20 byte
     static constexpr uint32_t MAX_LEAF_ON_DISK = (PAGE - 12) / LEAF_ENTRY;  // 204 khoa / la
     static constexpr uint32_t MAX_INT_ON_DISK = (PAGE - 16) / 20;           // 204 khoa / nut trong
+    static constexpr int MAX_DEGREE = (int)(std::min(MAX_LEAF_ON_DISK, MAX_INT_ON_DISK) + 1) / 2;  // 2t-1 <= 204 -> t <= 102
     static constexpr uint32_t POST_PER_PAGE = PAGE / 4;                     // 1024 gia tri / trang posting
 
     void save(const std::string& path) const;
     void load(const std::string& path);
 
 private:
-    int m;
+    int t;  // bac cua cay
     Node* root;
     uint64_t nrec = 0;
     uint64_t nkey = 0;  // so khoa phan biet
 
-    int maxLeafKeys() const { return m - 1; }
-    int minLeafKeys() const { return m / 2; }          // = ceil((m-1)/2)
-    int minChildren() const { return (m + 1) / 2; }    // = ceil(m/2)
-
-    struct Split { Node* right = nullptr; Key sep = 0; };
+    int maxKeys() const { return 2 * t - 1; }
+    int minKeys() const { return t - 1; }
+    bool full(const Node* x) const { return (int)x->keys.size() == maxKeys(); }
+    bool minimal(const Node* x) const { return (int)x->keys.size() == minKeys(); }
+    // Con chua khoa k: K_i <= k < K_{i+1}
+    static size_t childIndex(const Node* x, Key k) { return std::upper_bound(x->keys.begin(), x->keys.end(), k) - x->keys.begin(); }
 
     static void freeTree(Node* x) {
         if (!x) return;
@@ -391,102 +433,60 @@ private:
         return r;
     }
 
-    Split insertRec(Node* x, Key k, Val v) {
-        if (x->leaf) {
-            size_t i = std::lower_bound(x->keys.begin(), x->keys.end(), k) - x->keys.begin();
-            if (i < x->keys.size() && x->keys[i] == k) { x->vals[i].push_back(v); return {}; }  // khoa trung
-            x->keys.insert(x->keys.begin() + i, k);
-            x->vals.insert(x->vals.begin() + i, std::vector<Val>{v});
-            ++nkey;
-            if ((int)x->keys.size() <= maxLeafKeys()) return {};
-            return splitLeaf(x);
+    // Tach con day thu i cua x (x chua day) thanh hai nut, moi nut con it nhat t-1 khoa.
+    void splitChild(Node* x, size_t i) {
+        Node* c = x->child[i];
+        Node* r = new Node(c->leaf);
+        const size_t mid = t - 1;
+        const Key sep = c->keys[mid];
+        if (c->leaf) {  // la: khoa giua o lai la phai (t khoa), chi SAO CHEP len cha
+            r->keys.assign(c->keys.begin() + mid, c->keys.end());
+            r->vals.assign(std::make_move_iterator(c->vals.begin() + mid), std::make_move_iterator(c->vals.end()));
+            c->vals.resize(mid);
+            r->next = c->next;
+            if (r->next) r->next->prev = r;
+            r->prev = c;
+            c->next = r;
+        } else {        // nut trong: khoa giua duoc DAY len cha, khong giu lai o hai nua
+            r->keys.assign(c->keys.begin() + mid + 1, c->keys.end());
+            r->child.assign(c->child.begin() + mid + 1, c->child.end());
+            r->cnt.assign(c->cnt.begin() + mid + 1, c->cnt.end());
+            c->child.resize(mid + 1);
+            c->cnt.resize(mid + 1);
         }
-        size_t i = std::upper_bound(x->keys.begin(), x->keys.end(), k) - x->keys.begin();
-        Split s = insertRec(x->child[i], k, v);
-        x->cnt[i] += 1;
-        if (!s.right) return {};
-        uint64_t rc = s.right->total();
-        x->keys.insert(x->keys.begin() + i, s.sep);
-        x->child.insert(x->child.begin() + i + 1, s.right);
-        x->cnt[i] -= rc;
-        x->cnt.insert(x->cnt.begin() + i + 1, rc);
-        if ((int)x->keys.size() <= maxLeafKeys()) return {};
-        return splitInternal(x);
+        c->keys.resize(mid);
+        const uint64_t moved = r->total();
+        x->keys.insert(x->keys.begin() + i, sep);
+        x->child.insert(x->child.begin() + i + 1, r);
+        x->cnt[i] -= moved;
+        x->cnt.insert(x->cnt.begin() + i + 1, moved);
     }
 
-    Split splitLeaf(Node* x) {
-        size_t n = x->keys.size(), half = (n + 1) / 2;
-        Node* r = new Node(true);
-        r->keys.assign(x->keys.begin() + half, x->keys.end());
-        r->vals.assign(std::make_move_iterator(x->vals.begin() + half), std::make_move_iterator(x->vals.end()));
-        x->keys.resize(half);
-        x->vals.resize(half);
-        r->next = x->next;
-        if (r->next) r->next->prev = r;
-        r->prev = x;
-        x->next = r;
-        return {r, r->keys[0]};  // khoa dau cua la phai duoc SAO CHEP len cha
-    }
-
-    Split splitInternal(Node* x) {
-        size_t n = x->keys.size(), mid = n / 2;
-        Node* r = new Node(false);
-        Key sep = x->keys[mid];  // khoa giua duoc DAY len cha (khong giu lai)
-        r->keys.assign(x->keys.begin() + mid + 1, x->keys.end());
-        r->child.assign(x->child.begin() + mid + 1, x->child.end());
-        r->cnt.assign(x->cnt.begin() + mid + 1, x->cnt.end());
-        x->keys.resize(mid);
-        x->child.resize(mid + 1);
-        x->cnt.resize(mid + 1);
-        return {r, sep};
-    }
-
-    bool underflow(const Node* c) const {
-        return c->leaf ? (int)c->keys.size() < minLeafKeys() : (int)c->child.size() < minChildren();
-    }
-
-    size_t eraseRec(Node* x, Key k) {
-        if (x->leaf) {
-            auto it = std::lower_bound(x->keys.begin(), x->keys.end(), k);
-            if (it == x->keys.end() || *it != k) return 0;
-            size_t i = it - x->keys.begin(), r = x->vals[i].size();
-            x->keys.erase(it);
-            x->vals.erase(x->vals.begin() + i);
-            --nkey;
-            return r;
-        }
-        size_t i = std::upper_bound(x->keys.begin(), x->keys.end(), k) - x->keys.begin();
-        size_t r = eraseRec(x->child[i], k);
-        if (!r) return 0;
-        x->cnt[i] -= r;
-        if (underflow(x->child[i])) fixChild(x, i);
-        return r;
-    }
-
-    // Con thu i cua x bi thieu: muon tu anh em ke ben, neu khong duoc thi gop.
-    void fixChild(Node* x, size_t i) {
+    // Tang khoa cho con toi thieu thu i cua x: muon mot khoa tu anh em ke ben, neu ca hai deu toi thieu thi gop.
+    // Tra ve vi tri moi cua con do trong x.
+    size_t growChild(Node* x, size_t i) {
         Node* c = x->child[i];
         Node* L = i > 0 ? x->child[i - 1] : nullptr;
         Node* R = i + 1 < x->child.size() ? x->child[i + 1] : nullptr;
         if (c->leaf) {
-            if (L && (int)L->keys.size() > minLeafKeys()) {          // muon tu la trai
+            if (L && !minimal(L)) {          // muon tu la trai
                 uint64_t mv = L->vals.back().size();
                 c->keys.insert(c->keys.begin(), L->keys.back());
                 c->vals.insert(c->vals.begin(), std::move(L->vals.back()));
                 L->keys.pop_back(); L->vals.pop_back();
                 x->keys[i - 1] = c->keys[0];
                 x->cnt[i - 1] -= mv; x->cnt[i] += mv;
-            } else if (R && (int)R->keys.size() > minLeafKeys()) {   // muon tu la phai
+            } else if (R && !minimal(R)) {   // muon tu la phai
                 uint64_t mv = R->vals.front().size();
                 c->keys.push_back(R->keys.front());
                 c->vals.push_back(std::move(R->vals.front()));
                 R->keys.erase(R->keys.begin()); R->vals.erase(R->vals.begin());
                 x->keys[i] = R->keys[0];
                 x->cnt[i + 1] -= mv; x->cnt[i] += mv;
-            } else if (L) mergeLeaves(x, i - 1);                      // gop c vao L
-            else          mergeLeaves(x, i);                          // gop R vao c
+            } else if (L) mergeLeaves(x, --i);   // gop c vao L
+            else          mergeLeaves(x, i);     // gop R vao c
         } else {
-            if (L && (int)L->child.size() > minChildren()) {         // xoay phai qua cha
+            if (L && !minimal(L)) {         // xoay phai qua cha
                 uint64_t mv = L->cnt.back();
                 c->keys.insert(c->keys.begin(), x->keys[i - 1]);
                 c->child.insert(c->child.begin(), L->child.back());
@@ -494,7 +494,7 @@ private:
                 x->keys[i - 1] = L->keys.back();
                 L->keys.pop_back(); L->child.pop_back(); L->cnt.pop_back();
                 x->cnt[i - 1] -= mv; x->cnt[i] += mv;
-            } else if (R && (int)R->child.size() > minChildren()) {  // xoay trai qua cha
+            } else if (R && !minimal(R)) {  // xoay trai qua cha
                 uint64_t mv = R->cnt.front();
                 c->keys.push_back(x->keys[i]);
                 c->child.push_back(R->child.front());
@@ -502,9 +502,10 @@ private:
                 x->keys[i] = R->keys.front();
                 R->keys.erase(R->keys.begin()); R->child.erase(R->child.begin()); R->cnt.erase(R->cnt.begin());
                 x->cnt[i + 1] -= mv; x->cnt[i] += mv;
-            } else if (L) mergeInternal(x, i - 1);
+            } else if (L) mergeInternal(x, --i);
             else          mergeInternal(x, i);
         }
+        return i;
     }
 
     // Gop la child[j+1] vao child[j]
@@ -576,8 +577,8 @@ private:
         bool isRoot = (x == root);
         if (x->leaf) {
             if (x->vals.size() != x->keys.size()) return fail("so posting list != so khoa");
-            if ((int)x->keys.size() > maxLeafKeys()) return fail("la qua day");
-            if (!isRoot && (int)x->keys.size() < minLeafKeys()) return fail("la qua vang");
+            if ((int)x->keys.size() > maxKeys()) return fail("la qua day");
+            if (!isRoot && (int)x->keys.size() < minKeys()) return fail("la qua vang");
             for (auto& p : x->vals) if (p.empty()) return fail("posting list rong");
             if (leafDepth < 0) leafDepth = depth;
             else if (leafDepth != depth) return fail("cac la khong cung do sau");
@@ -588,8 +589,8 @@ private:
             return true;
         }
         if (x->child.size() != x->keys.size() + 1 || x->cnt.size() != x->child.size()) return fail("so con sai");
-        if ((int)x->child.size() > m) return fail("nut trong qua day");
-        if (!isRoot && (int)x->child.size() < minChildren()) return fail("nut trong qua vang");
+        if ((int)x->keys.size() > maxKeys()) return fail("nut trong qua day");
+        if (!isRoot && (int)x->keys.size() < minKeys()) return fail("nut trong qua vang");
         if (isRoot && x->child.size() < 2) return fail("goc co it hon 2 con");
         for (size_t i = 0; i < x->child.size(); ++i) {
             const Key* l = i ? &x->keys[i - 1] : lo;
@@ -608,7 +609,7 @@ private:
 
 // ============================================================================
 //  Dinh dang tep chi muc (moi trang 4096 byte)
-//   Trang 0  : header "BPTIDX02", order, rootPage, height, numPages, firstLeaf, postStart, records, ...
+//   Trang 0  : header "BPTIDX02", so con toi da 2t, rootPage, height, numPages, firstLeaf, postStart, records, ...
 //   Nut trong: [type=1][pad][n:u16] keys[n]:i64  child[n+1]:u32  cnt[n+1]:u64
 //   Nut la   : [type=2][pad][n:u16][next:u32][prev:u32], n o x 20 byte:
 //                key:i64  count:u32  payload:8 byte
@@ -622,15 +623,14 @@ template <class T> inline void put(std::vector<char>& b, size_t& o, T v) { std::
 template <class T> inline T get(const char* b, size_t o) { T v; std::memcpy(&v, b + o, sizeof v); return v; }
 struct Header {
     char magic[8];
-    uint32_t order, pageSize, rootPage, height, numPages, firstLeaf, postStart, pad;
+    uint32_t maxChildren, pageSize, rootPage, height, numPages, firstLeaf, postStart, pad;
     uint64_t records, distinct, postValues;
 };
 }  // namespace detail
 
 inline void BPlusTree::save(const std::string& path) const {
     using namespace detail;
-    if ((uint32_t)maxLeafKeys() > MAX_LEAF_ON_DISK || (uint32_t)maxLeafKeys() > MAX_INT_ON_DISK)
-        throw std::runtime_error("bac cay qua lon cho trang 4 KB (toi da 205)");
+    if (t > MAX_DEGREE) throw std::runtime_error("bac t qua lon cho trang 4 KB (toi da " + std::to_string(MAX_DEGREE) + ")");
     // Danh so trang theo chieu rong (BFS): goc = trang 1
     std::unordered_map<const Node*, uint32_t> id;
     std::vector<const Node*> order{root};
@@ -679,7 +679,7 @@ inline void BPlusTree::save(const std::string& path) const {
     }
     Header h{};
     std::memcpy(h.magic, "BPTIDX02", 8);
-    h.order = m; h.pageSize = PAGE; h.rootPage = 1; h.height = height();
+    h.maxChildren = 2 * t; h.pageSize = PAGE; h.rootPage = 1; h.height = height();
     h.numPages = (uint32_t)pages.size(); h.firstLeaf = firstLeaf; h.postStart = postStart;
     h.records = nrec; h.distinct = distinct; h.postValues = post.size();
     std::memcpy(pages[0].data(), &h, sizeof h);
@@ -708,8 +708,10 @@ inline void BPlusTree::load(const std::string& path) {
     auto page = [&](uint32_t p) { return all.data() + (size_t)p * PAGE; };
     const uint32_t* post = reinterpret_cast<const uint32_t*>(page(h.postStart));
 
+    if (h.maxChildren < 4 || h.maxChildren % 2) throw std::runtime_error("tep chi muc co so con toi da khong phai 2t, hay xay lai bang logidx build");
+
     freeTree(root);
-    m = (int)h.order;
+    t = (int)h.maxChildren / 2;
     nrec = h.records;
     nkey = h.distinct;
     std::vector<Node*> leaves;
@@ -830,7 +832,7 @@ public:
     uint64_t records() const { return h.records; }
     uint32_t height() const { return h.height; }
     uint32_t numPages() const { return h.numPages; }
-    double pagesPerRecord() const { return h.records ? (double)h.distinct / (h.order - 1) / h.records : 0; }
+    double pagesPerRecord() const { return h.records ? (double)h.distinct / (h.maxChildren - 1) / h.records : 0; }
 
     // Dem so ban ghi trong [a,b]: 2 lan di tu goc xuong la = 2h trang
     uint64_t countRange(Key a, Key b) { return a > b ? 0 : rank(b, true) - rank(a, false); }

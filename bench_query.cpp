@@ -266,7 +266,7 @@ int main(int argc, char** argv) {
                 if (x != tix::NONE && !ram.terms.common(x)) xk.push_back({tix::pack(x, h.ts), id});
             }
         }
-        BPlusTree extra(128);
+        BPlusTree extra(64);
         extra.load(P + ".tidx");
         auto ins = [&](BPlusTree& t, auto& v) { auto t0 = Clock::now(); for (auto& x : v) t.insert(x.first, x.second); return ms(t0) * 1000 / K; };
         double x = ins(extra, xk);

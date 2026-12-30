@@ -1,7 +1,7 @@
 // main.cpp - logidx: chuong trinh luu tru va tra cuu log theo thoi gian bang cay B+
 //
 //   logidx gen   <N> <out.log> [so_ngay=7] [seed=1]      sinh log gia lap
-//   logidx build <in.log> <prefix> [bac=128] [bulk|insert] tao bon chi muc, tu dien va tep ban ghi
+//   logidx build <in.log> <prefix> [t=64] [bulk|insert] tao bon chi muc, tu dien va tep ban ghi
 //   logidx count <prefix> <tu> <den> [dieu_kien...]     dem su kien, doc truc tiep tren dia
 //   logidx find  <prefix> <tu> <den> [dieu_kien...] [gioi_han=20]      liet ke su kien khop
 //   logidx hist  <prefix> <tu> <den> <o_phut> [dieu_kien...]           dem theo khung thoi gian
@@ -14,7 +14,7 @@
 //   logidx shell <prefix>                               che do tuong tac (nap chi muc vao RAM)
 //   logidx sql   <thu_muc> ["cau lenh; ..."]            bang va SQL, xem sql.hpp; khong co cau lenh thi go tung cau
 //   logidx sql   <thu_muc> --json                      doc cau lenh tu stdin, tra loi bang JSON (cho tools/gui.py)
-//   logidx demo                                         vi du nho bac 4, in cay tung buoc
+//   logidx demo                                         vi du nho bac t = 2, in cay tung buoc
 //
 // Dieu kien (noi bang AND):  source=sshd   level>=WARN   word=exception   text="Received disconnect from"
 //                            level=ERROR   truong=gia_tri (block=blk_123, ip=..., status=404...)   truong=tien_to* (node=R00-M1*)
@@ -105,12 +105,14 @@ static void printStats(const BPlusTree& t) {
               << " | bo nho ~" << s.memoryBytes / 1024 << " KB\n";
 }
 
-static int cmdBuild(const std::string& in, const std::string& prefix, int order, bool bulk) {
+static int cmdBuild(const std::string& in, const std::string& prefix, int t, bool bulk) {
+    if (t < 2 || t > BPlusTree::MAX_DEGREE)  // bao ngay, khong doi xay xong moi loi
+        throw std::runtime_error("bac t phai tu 2 den " + std::to_string(BPlusTree::MAX_DEGREE) + " (moi nut co t-1 den 2t-1 khoa, vua mot trang 4 KB)");
     std::ifstream f(in);
     if (!f) throw std::runtime_error("khong mo duoc " + in);
-    lq::Built r(order);
+    lq::Built r(t);
     lq::buildIndex(f, prefix, bulk, r);
-    std::cout << "Chi muc thoi gian (" << (bulk ? "bulk-load" : "chen tung ban ghi") << ", bac " << order << ") trong "
+    std::cout << "Chi muc thoi gian (" << (bulk ? "bulk-load" : "chen tung ban ghi") << ", bac t = " << t << ") trong "
               << r.msTime << " ms, bo qua " << r.bad << " dong loi\n";
     printStats(r.byTime);
     std::cout << "Chi muc khoa ghep (nguon, muc, thoi gian) trong " << r.msKey << " ms, " << r.sources << " nguon\n";
@@ -436,7 +438,7 @@ static int cmdSqlJson(const std::string& dir) {
 
 // ----------------------------------------------------------------- demo
 static int cmdDemo() {
-    BPlusTree t(4);
+    BPlusTree t(2);
     // 10 su kien, giay thu 10..80, co khoa trung (30 xuat hien 3 lan)
     Key ts[] = {30, 10, 50, 30, 70, 20, 60, 30, 40, 80};
     for (Val i = 0; i < 10; ++i) {
@@ -448,16 +450,16 @@ static int cmdDemo() {
     Key k = 0; Val v = 0;
     t.kth(4, k, v);
     std::cout << "kth(4) = khoa " << k << " (ban ghi #" << v << ")\n";
-    for (Key d : {70, 80, 60}) {
+    for (Key d : {70, 80, 60, 30}) {
         t.erase(d);
         std::cout << "\nXoa " << d << ":\n";
         t.print(std::cout);
     }
     std::vector<std::pair<Key, Val>> s;
     for (Val i = 0; i < 12; ++i) s.push_back({(Key)(i + 1) * 10, i});
-    BPlusTree b(4);
+    BPlusTree b(2);
     b.bulkLoad(s);
-    std::cout << "\nBulk-load 10..120 (bac 4):\n";
+    std::cout << "\nBulk-load 10..120 (bac t = 2):\n";
     b.print(std::cout);
     return 0;
 }
@@ -468,7 +470,7 @@ int main(int argc, char** argv) {
         if (a.size() >= 3 && a[0] == "gen")
             return cmdGen(std::stol(a[1]), a[2], a.size() > 3 ? std::stoi(a[3]) : 7, a.size() > 4 ? std::stoul(a[4]) : 1);
         if (a.size() >= 3 && a[0] == "build")
-            return cmdBuild(a[1], a[2], a.size() > 3 ? std::stoi(a[3]) : 128, !(a.size() > 4 && a[4] == "insert"));
+            return cmdBuild(a[1], a[2], a.size() > 3 ? std::stoi(a[3]) : 64, !(a.size() > 4 && a[4] == "insert"));
         if (a.size() >= 4 && a[0] != "gen" && a[0] != "build") lq::finishReplace(a[1]);  // lan ghi truoc bi ngat giua chung
         if (a.size() == 4 && a[0] == "count") return cmdCount(a[1], needTime(a[2]), needTime(a[3]));
         if (a.size() >= 4 && (a[0] == "count" || a[0] == "find" || a[0] == "hist" || a[0] == "top")) {

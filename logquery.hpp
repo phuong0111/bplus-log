@@ -47,7 +47,7 @@ struct Built {
     size_t bad = 0;
     int sources = 0;
     uint32_t terms = 0, commonWords = 0;
-    explicit Built(int order) : byTime(order), byKey(order), byTerm(order), bySfx(order) {}
+    explicit Built(int t) : byTime(t), byKey(t), byTerm(t), bySfx(t) {}
 };
 
 inline void buildFiles(std::istream& in, const std::string& prefix, bool bulk, Built& out) {

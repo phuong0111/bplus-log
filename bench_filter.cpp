@@ -2,7 +2,7 @@
 //   (A) cach cu : chi muc thoi gian (.idx) + doc tung ban ghi tu .dat roi loc
 //   (B) cach moi: chi muc khoa ghep (.kidx), chi doc ban ghi khop
 // Ca hai deu chay TRUC TIEP tren tep (DiskIndex), dem so trang chi muc va so ban ghi doc tu .dat.
-//   bench_filter <prefix>      (prefix da duoc tao boi: logidx build logs.txt <prefix> 128 bulk)
+//   bench_filter <prefix>      (prefix da duoc tao boi: logidx build logs.txt <prefix> 64 bulk)
 #include "bptree.hpp"
 #include "logstore.hpp"
 #include "multiindex.hpp"

@@ -33,7 +33,7 @@ int main(int argc, char** argv) {
     std::shuffle(shuffled.begin(), shuffled.end(), rng);
 
     // ------------------------------------------------ B1: xay dung chi muc
-    std::cout << "## B1. Xay dung chi muc (bac 128)\n";
+    std::cout << "## B1. Xay dung chi muc (bac t = 64)\n";
     std::cout << "phuong_an,thoi_gian_ms,chieu_cao,so_la,lap_day_la_pct,tep_idx_MB\n";
     auto report = [&](const char* name, BPlusTree& t, double tms) {
         Stats s = t.stats();
@@ -42,19 +42,19 @@ int main(int argc, char** argv) {
                   << fileSize("bench.idx") / 1048576.0 << "\n";
     };
     {
-        BPlusTree t(128);
+        BPlusTree t(64);
         auto t0 = Clock::now();
         for (auto& kv : fileOrder) t.insert(kv.first, kv.second);
         report("chen_theo_thu_tu_tep", t, ms(t0));
     }
     {
-        BPlusTree t(128);
+        BPlusTree t(64);
         auto t0 = Clock::now();
         for (auto& kv : shuffled) t.insert(kv.first, kv.second);
         report("chen_thu_tu_ngau_nhien", t, ms(t0));
     }
     {
-        BPlusTree t(128);
+        BPlusTree t(64);
         auto t0 = Clock::now();
         auto v = shuffled;
         std::stable_sort(v.begin(), v.end(), [](auto& a, auto& b) { return a.first < b.first; });
@@ -71,7 +71,7 @@ int main(int argc, char** argv) {
     // ---------------------------------- cay chuan cho cac phep do tiep theo
     auto sorted = fileOrder;
     std::stable_sort(sorted.begin(), sorted.end(), [](auto& a, auto& b) { return a.first < b.first; });
-    BPlusTree T(128);
+    BPlusTree T(64);
     T.bulkLoad(sorted, 1.0);
     std::multimap<Key, Val> MM(sorted.begin(), sorted.end());
     std::vector<Key> SV;  // mang da sap xep (phuong an tinh, khong chen/xoa duoc)
@@ -144,7 +144,7 @@ int main(int argc, char** argv) {
     }
 
     // ----------------------------------------- B5: so trang doc tu dia (I/O)
-    std::cout << "\n## B5. So trang 4 KB doc tu tep chi muc (DiskIndex, bac 128, bulk-load)\n";
+    std::cout << "\n## B5. So trang 4 KB doc tu tep chi muc (DiskIndex, bac t = 64, bulk-load)\n";
     T.save("bench.idx");
     {
         DiskIndex d("bench.idx");
@@ -171,11 +171,11 @@ int main(int argc, char** argv) {
         std::cout << "quet_tuan_tu_tep_.dat_(khong_chi_muc)," << N << "," << N * sizeof(logs::Head) / 4096 << "\n";
     }
 
-    // ------------------------------------------------- B6: anh huong cua bac m
-    std::cout << "\n## B6. Anh huong cua bac m (N ban ghi, chen thu tu ngau nhien)\n";
-    std::cout << "bac,chieu_cao,chen_ms,dem_1_gio_us,liet_ke_1_gio_us\n";
-    for (int m : {4, 8, 16, 32, 64, 128, 205}) {
-        BPlusTree t(m);
+    // ------------------------------------------------- B6: anh huong cua bac t
+    std::cout << "\n## B6. Anh huong cua bac t (N ban ghi, chen thu tu ngau nhien)\n";
+    std::cout << "t,chieu_cao,chen_ms,dem_1_gio_us,liet_ke_1_gio_us\n";
+    for (int deg : {2, 4, 8, 16, 32, 64, 102}) {
+        BPlusTree t(deg);
         auto t0 = Clock::now();
         for (auto& kv : shuffled) t.insert(kv.first, kv.second);
         double ins = ms(t0);
@@ -187,7 +187,7 @@ int main(int argc, char** argv) {
         t0 = Clock::now();
         for (Key a : st) t.range(a, a + 3599, [&](Key, Val v) { sink += v; return true; });
         double r = ms(t0) * 1000 / st.size();
-        std::cout << m << "," << t.height() << "," << ins << "," << c << "," << r << "\n";
+        std::cout << deg << "," << t.height() << "," << ins << "," << c << "," << r << "\n";
     }
 
     // ------------------------- B7: posting list vs khoa ghep (khong gom trung lap)
@@ -200,7 +200,7 @@ int main(int argc, char** argv) {
         std::vector<std::pair<Key, Val>> comp;
         for (size_t i = 0; i < sorted.size(); ++i) comp.push_back({sorted[i].first * 1000000 + (Key)(i % 1000000), sorted[i].second});
         std::stable_sort(comp.begin(), comp.end(), [](auto& a, auto& b) { return a.first < b.first; });
-        BPlusTree c(128);
+        BPlusTree c(64);
         c.bulkLoad(comp, 1.0);
         c.save("bench.idx");
         Stats s2 = c.stats();

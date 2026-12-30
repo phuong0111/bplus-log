@@ -1,0 +1,49 @@
+# Cac so lieu phu thuoc vao phep chen / xoa mot luot tu goc xuong la (cay B+ bac t = 64 neu khong ghi khac)
+# Apple M2 Max, 64 GB RAM, macOS, g++ 14.2.0 -O2. Trung vi; so lan chay ghi o tung muc. Truy van khong do lai: tep chi muc bulk-load giong het tung byte.
+
+## bench logs.txt (gen 1000000 logs.txt 7 42), 3 lan
+phuong_an,thoi_gian_ms,chieu_cao,so_la,lap_day_la_pct,tep_idx_MB
+chen_theo_thu_tu_tep,53.365,3,7213,49.609,30.75
+chen_thu_tu_ngau_nhien,243.124,3,5132,69.7252,22.4336
+bulk_load_ke_ca_sap_xep,94.279,3,3579,99.9804,16.2266
+std::multimap_ngau_nhien,242.566,,,,
+
+t,chieu_cao,chen_ms,dem_1_gio_us,liet_ke_1_gio_us
+2,16,906.044,1.917,175.8
+4,9,367.817,0.7035,68.1385
+8,6,238.331,0.4385,37.7545
+16,5,195.457,0.36,26.704
+32,4,178.699,0.3455,21.083
+64,3,176.885,0.373,19.3205
+102,3,190.521,0.3925,18.5275
+
+## bench_real ssh, 3 lan: xay_dung,ms,chieu_cao,so_la,lap_day_la_pct,tep_MB
+thoi_gian_chen_theo_thu_tu_tep,35.658,3,4308,49.6158,19.3633
+thoi_gian_bulk_load,30.066,3,2138,99.9742,10.6914
+khoa_ghep_bulk_load,32.049,3,3346,99.9739,14.5508
+
+## bench_real nasa, 3 lan: xay_dung,ms,chieu_cao,so_la,lap_day_la_pct,tep_MB
+thoi_gian_chen_theo_thu_tu_tep,193.274,4,32944,49.6071,135.465
+thoi_gian_bulk_load,153.047,3,16343,99.9974,69.0781
+khoa_ghep_bulk_load,191.224,4,22044,100,88.4414
+
+## bench_real bgl, 3 lan: xay_dung,ms,chieu_cao,so_la,lap_day_la_pct,tep_MB
+thoi_gian_chen_theo_thu_tu_tep,138.754,3,4755,49.6121,36.6523
+thoi_gian_bulk_load,68.508,3,2360,99.96,27.082
+khoa_ghep_bulk_load,135.478,3,2473,99.9612,27.4336
+
+## bench_real hdfs, 3 lan: xay_dung,ms,chieu_cao,so_la,lap_day_la_pct,tep_MB
+thoi_gian_chen_theo_thu_tu_tep,225.549,3,2101,49.61,50.9062
+thoi_gian_bulk_load,95.231,3,1043,99.9336,46.6836
+khoa_ghep_bulk_load,323.724,3,3047,99.9685,54.0898
+
+## Cap nhat 20000 ban ghi va xoa 1% cu nhat; "truoc" = chen / xoa sua tren duong quay ve, "nay" = mot luot di xuong; chay xen ke
+# bo;phien_ban;so_lan;chen_2_cay_us;chen_3_cay_us;xoa_1pct_2_cay_ms;xoa_1pct_3_cay_ms;add_gia_tri_da_co_us;add_gia_tri_moi_us
+ssh;truoc;3;0.664;1.79;1.3;15.5;6.38;13.4
+ssh;nay;3;0.792;2.07;1.9;16.6;6.55;13
+nasa;truoc;8;1.33;4.46;9.69;146;8.89;18.2
+nasa;nay;8;1.81;6.25;15.6;166;9.53;20
+bgl;truoc;3;0.821;3.22;1.15;35.6;6.45;14
+bgl;nay;3;0.805;3.68;1.61;43.2;6.78;13.8
+hdfs;truoc;8;0.888;2.27;0.907;136;8.23;29.1
+hdfs;nay;8;0.999;3.31;1.23;149;8.79;28.1

@@ -69,7 +69,7 @@ static void testComposite(std::mt19937_64& rng) {
     struct R { int64_t ts; int src, lvl; Val id; bool alive; };
     for (int round = 0; round < 3; ++round) {
         std::vector<R> all;
-        mix::LogIndex ix(round == 0 ? 4 : (round == 1 ? 16 : 128));
+        mix::LogIndex ix(round == 0 ? 2 : (round == 1 ? 8 : 64));
         for (int s = 0; s < 6; ++s) ix.dict.id("src" + std::to_string(s), true);
         const int64_t T0 = 1793000000;  // ~ 11/2026
         std::vector<mix::LogIndex::Row> rows;
@@ -390,7 +390,7 @@ static void testRealQueries(std::mt19937_64& rng) {
         return r;
     };
     int round = 0;
-    for (int order : {4, 16, 128, 128}) {
+    for (int deg : {2, 8, 64, 64}) {
         const bool bulk = round != 3;  // vong cuoi: xay bang chen tung ban ghi
         std::vector<Rec> all;
         std::stringstream in;
@@ -400,7 +400,7 @@ static void testRealQueries(std::mt19937_64& rng) {
             all.push_back(make(ts));
             in << lineOf(all.back(), rng) << "\n";
         }
-        lq::Built built(order);
+        lq::Built built(deg);
         lq::buildIndex(in, "t", bulk, built);
         std::string err;
         CHECK(built.bad == 1 && built.byTerm.validate(&err), "xay chi muc term: " << err);
@@ -884,13 +884,56 @@ static void testSql(std::mt19937_64& rng) {
     std::cout << "lop bang SQL: xong\n";
 }
 
+static std::string drawn(const BPlusTree& t) { std::ostringstream o; t.print(o); return o.str(); }
+
+// Dinh nghia va hai thuat toan mot luot cua cay B+ bac t: moi nut khac goc co t-1 .. 2t-1 khoa;
+// chen tach nut day tren duong di xuong, xoa tang khoa cho nut toi thieu tren duong di xuong.
+static void testDefinition() {
+    for (int bad : {-1, 0, 1}) {
+        bool refused = false;
+        try { BPlusTree t(bad); } catch (std::invalid_argument&) { refused = true; }
+        CHECK(refused, "bac t = " << bad << " phai bi tu choi");
+    }
+    {   // t = 2: nut day co 3 khoa; la tach thanh t-1 va t khoa, khoa dau la phai duoc sao chep len cha
+        BPlusTree t(2);
+        for (Key k : {10, 20, 30}) t.insert(k, 0);
+        CHECK(drawn(t) == "Tang 0: [10 20 30]\n", "2t-1 khoa van vua mot nut\n" << drawn(t));
+        t.insert(40, 0);
+        CHECK(drawn(t) == "Tang 0: [20](1,3) \nTang 1: [10] -> [20 30 40]\n", "tach la day\n" << drawn(t));
+        for (Key k : {50, 60}) t.insert(k, 0);
+        CHECK(drawn(t) == "Tang 0: [20 30 40](1,1,1,3) \nTang 1: [10] -> [20] -> [30] -> [40 50 60]\n", "goc day\n" << drawn(t));
+        // goc day bi tach ngay khi di qua, du la can chen con cho
+        t.insert(15, 0);
+        CHECK(drawn(t) == "Tang 0: [30](3,4) \nTang 1: [20](2,1) [40](1,3) \nTang 2: [10 15] -> [20] -> [30] -> [40 50 60]\n", "tach goc tren duong di xuong\n" << drawn(t));
+        CHECK(t.validate(), "validate");
+    }
+    {   // xoa: la con t-1 khoa van hop le; khoa phan cach bi xoa duoc thay bang khoa nho nhat cua cay con phai
+        BPlusTree t(2);
+        for (Key k : {10, 20, 30, 40}) t.insert(k, 0);
+        t.erase(20);
+        CHECK(drawn(t) == "Tang 0: [30](1,2) \nTang 1: [10] -> [30 40]\n", "khoa thay the\n" << drawn(t));
+        t.erase(40);
+        CHECK(drawn(t) == "Tang 0: [30](1,1) \nTang 1: [10] -> [30]\n", "la toi thieu\n" << drawn(t));
+        t.erase(10);
+        CHECK(drawn(t) == "Tang 0: [30]\n", "gop hai la, cay thap di\n" << drawn(t));
+        CHECK(t.erase(99) == 0 && t.size() == 1 && t.validate(), "xoa khoa khong co");
+    }
+    {   // xoa khoa khong co van phai giu nguyen du lieu va bo dem, du duong di co the bi sap xep lai
+        BPlusTree t(2);
+        for (Key k = 1; k <= 40; ++k) t.insert(k * 2, (Val)k);
+        for (Key k = 1; k <= 81; k += 2) CHECK(t.erase(k) == 0 && t.validate() && t.size() == 40, "xoa khoa khong co " << k);
+    }
+    std::cout << "dinh nghia va thuat toan mot luot: xong\n";
+}
+
 // test [cay|log|sql] : khong co tham so thi chay tat ca; moi phan ghi tep tam vao thu muc hien tai
 int main(int argc, char** argv) {
     const std::string part = argc > 1 ? argv[1] : "";
     auto want = [&](const char* p) { return part.empty() || part == p; };
     std::mt19937_64 rng(argc > 2 ? std::stoull(argv[2]) : 2026);
-    if (want("cay")) for (int m : {3, 4, 5, 7, 16, 64}) {
-        BPlusTree t(m);
+    if (want("cay")) testDefinition();
+    if (want("cay")) for (int deg : {2, 3, 4, 8, 32, 102}) {
+        BPlusTree t(deg);
         std::multimap<Key, Val> ref;
         const Key maxKey = 400;
         std::uniform_int_distribution<Key> dk(0, maxKey);
@@ -901,7 +944,7 @@ int main(int argc, char** argv) {
             else if (op < 9) {
                 Key k = dk(rng);
                 size_t r = t.erase(k);
-                CHECK(r == ref.count(k), "erase so luong m=" << m);
+                CHECK(r == ref.count(k), "erase so luong t=" << deg);
                 ref.erase(k);
             } else {
                 Key a = dk(rng), b = a + rng() % 20;
@@ -919,7 +962,7 @@ int main(int argc, char** argv) {
         CHECK(t.height() == 1, "cay rong phai con 1 tang");
 
         // bulk-load voi nhieu muc lap day + luu/doc tep
-        if (m <= 171) {
+        {
             for (double fill : {0.5, 0.7, 1.0}) {
                 std::vector<std::pair<Key, Val>> data;
                 std::multimap<Key, Val> ref2;
@@ -927,7 +970,7 @@ int main(int argc, char** argv) {
                 for (Val i = 0; i < 2500; ++i) data.push_back({4242, 500000 + i});  // 1 khoa -> nhieu trang tran
                 std::stable_sort(data.begin(), data.end(), [](auto& x, auto& y) { return x.first < y.first; });
                 for (auto& kv : data) ref2.insert(kv);
-                BPlusTree b(m);
+                BPlusTree b(deg);
                 b.bulkLoad(data, fill);
                 checkAgainst(b, ref2, rng, 9000);
                 // sau bulk-load van chen/xoa duoc
@@ -935,7 +978,7 @@ int main(int argc, char** argv) {
                 for (int s = 0; s < 500; ++s) { Key k = rng() % 9000; b.erase(k); ref2.erase(k); }
                 checkAgainst(b, ref2, rng, 9000);
                 b.save("t.idx");
-                BPlusTree c(3);
+                BPlusTree c(2);
                 c.load("t.idx");
                 checkAgainst(c, ref2, rng, 9000);
                 DiskIndex d("t.idx");
@@ -962,7 +1005,7 @@ int main(int argc, char** argv) {
                 CHECK(d.cacheHits > 0 && d.pageReads > d.cacheHits, "bo dem phai co tac dung");
             }
         }
-        std::cout << "bac m=" << m << ": xong\n";
+        std::cout << "bac t=" << deg << ": xong\n";
     }
     if (want("cay")) { testComposite(rng); testTerms(rng); }
     if (want("log")) { testParse(); testBuildEdges(); testLikeEdges(); testInterruptedSave(); testRealQueries(rng); }

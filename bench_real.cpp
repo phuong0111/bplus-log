@@ -77,18 +77,18 @@ int main(int argc, char** argv) {
                   << mb("bench_tmp.idx") << "\n";
     };
     {
-        BPlusTree t(128);
+        BPlusTree t(64);
         auto t0 = Clock::now();
         for (auto& r : rows) t.insert(r.ts, r.id);
         report("thoi_gian_chen_theo_thu_tu_tep", t, ms(t0));
     }
-    BPlusTree T(128);  // cay thoi gian dung cho cac phep do trong RAM
+    BPlusTree T(64);  // cay thoi gian dung cho cac phep do trong RAM
     {
         std::vector<std::pair<Key, Val>> v;
         v.reserve(N);
         auto t0 = Clock::now();
         for (auto& r : rows) v.push_back({r.ts, r.id});
-        std::stable_sort(v.begin(), v.end(), [](auto& a, auto& b) { return a.first < b.first; });
+        sortByKey(v);  // nhu logidx build: bo qua buoc sap xep neu da co thu tu
         T.bulkLoad(v, 1.0);
         report("thoi_gian_bulk_load", T, ms(t0));
     }
@@ -97,8 +97,8 @@ int main(int argc, char** argv) {
         v.reserve(N);
         auto t0 = Clock::now();
         for (auto& r : rows) v.push_back({mix::pack(r.src, r.lvl, r.ts), r.id});
-        std::stable_sort(v.begin(), v.end(), [](auto& a, auto& b) { return a.first < b.first; });
-        BPlusTree K(128);
+        sortByKey(v);  // nhu logidx build: bo qua buoc sap xep neu da co thu tu
+        BPlusTree K(64);
         K.bulkLoad(v, 1.0);
         report("khoa_ghep_bulk_load", K, ms(t0));
         std::string err;

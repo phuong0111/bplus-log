@@ -70,7 +70,7 @@ Mỗi bộ gồm ba bước: tải và giải nén, chuyển về định dạng
     curl -fL -o ../datasets/ssh/SSH.tar.gz "https://zenodo.org/records/8196385/files/SSH.tar.gz?download=1"
     tar -xzf ../datasets/ssh/SSH.tar.gz -C ../datasets/ssh
     python3 tools/convert.py ssh ../datasets/ssh/SSH.log > ../datasets/ssh/ssh.txt
-    ./logidx build ../datasets/ssh/ssh.txt ../datasets/ssh/ssh 128 bulk
+    ./logidx build ../datasets/ssh/ssh.txt ../datasets/ssh/ssh 64 bulk
 
 **NASA-HTTP** (không cần giải nén)
 
@@ -78,7 +78,7 @@ Mỗi bộ gồm ba bước: tải và giải nén, chuyển về định dạng
     curl -fL -o ../datasets/nasa/NASA_access_log_Jul95.gz https://ita.ee.lbl.gov/traces/NASA_access_log_Jul95.gz
     curl -fL -o ../datasets/nasa/NASA_access_log_Aug95.gz https://ita.ee.lbl.gov/traces/NASA_access_log_Aug95.gz
     python3 tools/convert.py nasa ../datasets/nasa/NASA_access_log_Jul95.gz ../datasets/nasa/NASA_access_log_Aug95.gz > ../datasets/nasa/nasa.txt
-    ./logidx build ../datasets/nasa/nasa.txt ../datasets/nasa/nasa 128 bulk
+    ./logidx build ../datasets/nasa/nasa.txt ../datasets/nasa/nasa 64 bulk
 
 **BGL**
 
@@ -86,7 +86,7 @@ Mỗi bộ gồm ba bước: tải và giải nén, chuyển về định dạng
     curl -fL -o ../datasets/bgl/BGL.zip "https://zenodo.org/records/8196385/files/BGL.zip?download=1"
     unzip ../datasets/bgl/BGL.zip BGL.log -d ../datasets/bgl
     python3 tools/convert.py bgl ../datasets/bgl/BGL.log > ../datasets/bgl/bgl.txt
-    ./logidx build ../datasets/bgl/bgl.txt ../datasets/bgl/bgl 128 bulk
+    ./logidx build ../datasets/bgl/bgl.txt ../datasets/bgl/bgl 64 bulk
 
 **HDFS**
 
@@ -94,7 +94,7 @@ Mỗi bộ gồm ba bước: tải và giải nén, chuyển về định dạng
     curl -fL -o ../datasets/hdfs/HDFS_v1.zip "https://zenodo.org/records/8196385/files/HDFS_v1.zip?download=1"
     unzip ../datasets/hdfs/HDFS_v1.zip HDFS.log -d ../datasets/hdfs
     python3 tools/convert.py hdfs ../datasets/hdfs/HDFS.log > ../datasets/hdfs/hdfs.txt
-    ./logidx build ../datasets/hdfs/hdfs.txt ../datasets/hdfs/hdfs 128 bulk
+    ./logidx build ../datasets/hdfs/hdfs.txt ../datasets/hdfs/hdfs 64 bulk
 
 Đưa một bộ vào giao diện (làm trước khi mở giao diện, hoặc gõ câu `CREATE TABLE` trong tab **SQL**):
 
@@ -224,11 +224,14 @@ cột. Điều kiện nối bằng `AND`:
 ## Dòng lệnh
 Tạo chỉ mục một lần, sau đó truy vấn trực tiếp trên tệp:
 
-    ./logidx build logs.txt idx 128 bulk
+    ./logidx build logs.txt idx 64 bulk
     ./logidx find  idx "2026-11-03 09:00:00" "2026-11-03 10:00:00" word=password "level>=ERROR" 5
     ./logidx count idx "2026-11-03 09:00:00" "2026-11-03 10:00:00" source=sshd
     ./logidx hist  idx "2026-11-03 00:00:00" "2026-11-03 23:59:59" 60 word=password
     ./logidx top   idx "2026-11-03 00:00:00" "2026-11-03 23:59:59" source 3 "level>=WARN"
+
+Số `64` là bậc t của cây B+ (từ 2 đến 102, mặc định 64): mỗi nút khác gốc có từ t − 1 đến 2t − 1 khóa. Lệnh cũ ghi `128` (số con tối đa 2t) nay
+bị từ chối, hãy đổi thành `64`; chỉ mục đã lập với `128` vẫn dùng được, không cần lập lại.
 
 Cú pháp:
 
@@ -264,7 +267,7 @@ Các lệnh khác:
     ./logidx query idx "2026-11-03 09:00:00" "2026-11-03 10:00:00" sshd ERROR 5     # chỉ mục khóa ghép
     ./logidx group idx "2026-11-03 00:00:00" "2026-11-03 23:59:59" 60 ERROR         # đếm theo giờ x nguồn x mức
     ./logidx shell idx      # tương tác: các lệnh trên (bỏ tên chỉ mục), thêm page, last, add, purge, stats, save
-    ./logidx demo           # cây bậc 4, in từng bước
+    ./logidx demo           # cây bậc t = 2, in từng bước
 
 Thời gian có dạng `YYYY-MM-DD HH:MM:SS` (UTC); trong `shell` viết `YYYY-MM-DDTHH:MM:SS`. Chỉ mục tạo bởi phiên bản cũ phải `build` lại.
 
@@ -347,7 +350,7 @@ Bốn chỉ mục dùng chung một lớp cây B+, lưu theo trang 4 KB và truy
 
 Từ khóa là một giá trị của trường (`ip=1.2.3.4`) hoặc một từ trong thông điệp. Ngoài ra có `.dat` và `.msg` (bản ghi và thông điệp), `.src` và `.terms` (từ điển).
 
-So với cây B+ trong giáo trình, cây ở đây có thêm:
+Cây theo đúng định nghĩa và thuật toán của bài giảng: chèn và xóa chỉ đi một lượt từ gốc xuống lá, tách nút đầy hoặc tăng khóa cho nút tối thiểu ngay trên đường đi. Ngoài ra, cây có thêm:
 - bộ đếm số bản ghi của mỗi cây con, nên đếm và nhảy tới bản ghi thứ k chỉ mất O(log n);
 - danh sách bản ghi cho khóa trùng, vì log có nhiều sự kiện trong cùng một giây;
 - xây dựng từ dưới lên (bulk-loading) trong O(n) khi dữ liệu đã có thứ tự.
@@ -453,5 +456,6 @@ Chạy lại phép đo trên log thực:
 
 Kết quả đo nằm ở hai nơi, trên hai máy khác nhau nên không so sánh trực tiếp với nhau:
 - `results_v6/`: phiên bản hiện tại, Apple M2 Max. `query_*`, `res_*`, `struct_*` là kết quả của ba chương trình đo; `check_*` là đối chiếu với log gốc;
-  `so_voi_*` là so với phiên bản trước và với cơ sở dữ liệu; `nguong_tu_pho_bien.txt` là thử ngưỡng 1%, 5%, 10%.
+  `so_voi_*` là so với phiên bản trước và với cơ sở dữ liệu; `nguong_tu_pho_bien.txt` là thử ngưỡng 1%, 5%, 10%;
+  `chen_xoa_mot_luot.txt` là các số liệu chèn và xóa, thay cho số liệu chèn, xóa và lập `.idx` trong `query_*` và `res_*`.
 - `results/`, `bench_result.txt`, `bench_filter_result.txt`: phiên bản đầu chỉ có hai chỉ mục, máy Xeon chạy Linux.

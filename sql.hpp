@@ -623,7 +623,7 @@ private:
             t.path = s.table;
             const std::string p = prefixOf(t);
             for (auto e : lq::FILES) if (fs::exists(p + e)) fail("da co tep " + p + e + " khong thuoc bang nao; hay chon ten bang khac");
-            lq::Built b(128);
+            lq::Built b(64);
             lq::buildIndex(in, p, true, b);
             if (!b.byTime.size()) {
                 for (auto e : lq::FILES) fs::remove(p + e);  // cac tep vua tao o tren

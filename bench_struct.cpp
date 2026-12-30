@@ -197,7 +197,7 @@ int main(int argc, char** argv) {
         std::vector<std::pair<bpt::Key, bpt::Val>> kv;
         for (uint32_t i = 0; i < W.size(); ++i) for (auto k : sfx::keysOf(W[i].data(), W[i].size())) kv.push_back({k, i});
         bpt::sortByKey(kv);
-        bpt::BPlusTree t(128);
+        bpt::BPlusTree t(64);
         t.bulkLoad(kv, 1.0);
         const double b = ms(t0);
         auto find = [&](const std::string& s) { return sfx::lookup(t, d, {{0, (uint32_t)W.size()}}, sfx::Like::contains(s)).spans; };

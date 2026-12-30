@@ -185,7 +185,7 @@ public:
     bpt::BPlusTree byTime, byKey;
     SourceDict dict;
 
-    explicit LogIndex(int order = 128) : byTime(order), byKey(order) {}
+    explicit LogIndex(int t = 64) : byTime(t), byKey(t) {}
 
     struct Row { int64_t ts; int src, lvl; Val id; };
 
