@@ -212,6 +212,8 @@ cột. Điều kiện nối bằng `AND`:
 - `BETWEEN '2017-12-22' AND '2017-12-23'` dừng ở 0 giờ ngày 23.
 - `INSERT` với một trường chưa có sẽ tạo cột mới. Thay đổi nằm trong RAM cho đến `SAVE`; câu `INSERT` hoặc `DELETE` đầu tiên phải nạp
   cả bảng vào RAM. Bảng gắn vào chỉ mục có sẵn thì `SAVE` ghi thẳng vào chỉ mục đó.
+- `DELETE` chỉ gỡ dòng khỏi chỉ mục: sau `SAVE`, nội dung các dòng đã xóa vẫn còn trong `.dat` và `.msg`. Muốn bỏ hẳn thì xóa chúng khỏi tệp log rồi lập
+  chỉ mục lại.
 - Không có `OR`, `JOIN`, câu lệnh con, `UPDATE`, `DROP TABLE` (muốn bỏ bảng thì xóa dòng của nó trong `catalog.txt`, và cả các tệp
   mang tên bảng nếu bảng được xây trong thư mục cơ sở dữ liệu).
 - Trong mẫu `LIKE`, `%` và `_` luôn là ký tự đại diện, không có cách viết để tìm chính hai ký tự này; khi cần thì dùng `find` với `"url=*%20*"`.
@@ -231,7 +233,8 @@ Tạo chỉ mục một lần, sau đó truy vấn trực tiếp trên tệp:
     ./logidx top   idx "2026-11-03 00:00:00" "2026-11-03 23:59:59" source 3 "level>=WARN"
 
 Số `64` là bậc t của cây B+ (từ 2 đến 102, mặc định 64): mỗi nút khác gốc có từ t − 1 đến 2t − 1 khóa. Lệnh cũ ghi `128` (số con tối đa 2t) nay
-bị từ chối, hãy đổi thành `64`; chỉ mục đã lập với `128` vẫn dùng được, không cần lập lại.
+bị từ chối, hãy đổi thành `64`; chỉ mục đã lập với `128` vẫn dùng được, không cần lập lại. Chỉ phải `build` lại khi chương trình báo chỉ mục sai định dạng,
+thuộc phiên bản cũ, hoặc có số con tối đa không phải 2t.
 
 Cú pháp:
 
@@ -266,10 +269,12 @@ Các lệnh khác:
     ./logidx range idx "2026-11-03 09:00:00" "2026-11-03 10:00:00" 5 ERROR sshd     # lọc sau khi đọc, để so sánh
     ./logidx query idx "2026-11-03 09:00:00" "2026-11-03 10:00:00" sshd ERROR 5     # chỉ mục khóa ghép
     ./logidx group idx "2026-11-03 00:00:00" "2026-11-03 23:59:59" 60 ERROR         # đếm theo giờ x nguồn x mức
-    ./logidx shell idx      # tương tác: các lệnh trên (bỏ tên chỉ mục), thêm page, last, add, purge, stats, save
+    ./logidx shell idx      # tương tác, có thêm page, last, add, purge, stats, save
     ./logidx demo           # cây bậc t = 2, in từng bước
 
-Thời gian có dạng `YYYY-MM-DD HH:MM:SS` (UTC); trong `shell` viết `YYYY-MM-DDTHH:MM:SS`. Chỉ mục tạo bởi phiên bản cũ phải `build` lại.
+Thời gian có dạng `YYYY-MM-DD HH:MM:SS` (UTC); trong `shell` viết `YYYY-MM-DDTHH:MM:SS`.
+
+Trong `shell`, các lệnh trên được gõ không có tên chỉ mục. Riêng `query` viết là `q`, và `range` chỉ nhận giới hạn, không lọc theo mức độ hay nguồn.
 
 ## Các bộ dữ liệu
 Cách tải và lập chỉ mục nằm ở mục [Tải dữ liệu](#dữ-liệu-thực).
@@ -364,6 +369,8 @@ Tìm chuỗi con dùng cây hậu tố (`.sfx`): mọi hậu tố của mọi gi
 chứa `62.140` có hậu tố bắt đầu bằng `62.140` và nằm liền nhau trong cây. Kết quả là một tập giá trị, sau đó làm như điều kiện
 tiền tố. Với thông điệp, chuỗi có chữ số, có dấu cách ở giữa, hoặc nằm trong từ không được lập chỉ mục thì phải đọc thông điệp.
 
+Lý do của từng lựa chọn và những điều cần giữ khi sửa mã: [docs/thiet-ke.md](docs/thiet-ke.md).
+
 ## Kiểm thử
     g++ -std=c++17 -O2 test.cpp -o test && ./test        # hoặc từng phần: ./test cay | log | sql
     python3 tools/test_gui.py ./logidx
@@ -452,6 +459,7 @@ Chạy lại phép đo trên log thực:
 | `bench*.cpp` | đo hiệu năng: `bench` và `bench_filter` trên dữ liệu giả lập; `bench_real`, `bench_query`, `bench_struct` trên log thực |
 | `tools/convert.py`, `tools/check_real.py` | chuyển đổi log thực; đối chiếu với log gốc |
 | `tools/gui.py`, `tools/gui.html`, `tools/test_gui.py` | giao diện trình duyệt và kiểm thử của nó |
+| [`docs/thiet-ke.md`](docs/thiet-ke.md) | lý do thiết kế và quy tắc khi sửa mã |
 | [`docs/Bao_cao_CTDL_Cay_B+_v6.docx`](docs/Bao_cao_CTDL_Cay_B%2B_v6.docx) | báo cáo môn học |
 
 Kết quả đo nằm ở hai nơi, trên hai máy khác nhau nên không so sánh trực tiếp với nhau:
